@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>JWT Client Assertion Generator</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 2rem 1rem;
+            background: Canvas;
+            color: CanvasText;
+        }
+
+        main {
+            width: min(52rem, 100%);
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin-bottom: 0.5rem;
+        }
+
+        .notice {
+            margin: 1rem 0;
+            padding: 0.9rem 1rem;
+            border: 1px solid #c49a00;
+            border-radius: 0.4rem;
+        }
+
+        form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        label {
+            display: grid;
+            gap: 0.35rem;
+            font-weight: 600;
+        }
+
+        input,
+        textarea,
+        button {
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 0.65rem;
+            border: 1px solid GrayText;
+            border-radius: 0.3rem;
+            background: Field;
+            color: FieldText;
+        }
+
+        textarea {
+            min-height: 10rem;
+            resize: vertical;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        button {
+            padding: 0.65rem 1rem;
+            border: 1px solid ButtonBorder;
+            border-radius: 0.3rem;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        #status {
+            min-height: 1.5rem;
+            margin: 0;
+        }
+
+        #status[data-kind="error"] {
+            color: #c62828;
+        }
+
+        #status[data-kind="success"] {
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>JWT Client Assertion Generator</h1>
+    <p>Creates an RS256 client assertion for a token endpoint.</p>
+    <p class="notice">
+        The private key is processed locally by this browser and is not sent over the network.
+        Use this page only on a trusted computer, and do not save or share the generated assertion.
+    </p>
+
+    <form id="token-form">
+        <label>
+            Client identifier
+            <input id="client-id" autocomplete="off" required>
+        </label>
+
+        <label>
+            Signing key identifier (kid)
+            <input id="key-id" autocomplete="off" required>
+        </label>
+
+        <label>
+            Token endpoint URL (audience)
+            <input id="audience" type="url" autocomplete="off" required>
+        </label>
+
+        <label>
+            Assertion lifetime (seconds)
+            <input id="validity" type="number" min="1" max="3600" value="3600" required>
+        </label>
+
+        <label>
+            Signing key file (PEM)
+            <input id="private-key-file" type="file" accept=".pem,.key,text/plain">
+        </label>
+
+        <label>
+            Signing key (PKCS#8 or PKCS#1 PEM)
+            <textarea
+                id="private-key"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                required
+                placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----"
+            ></textarea>
+        </label>
+
+        <div class="actions">
+            <button type="submit">Generate assertion</button>
+            <button id="clear-button" type="button">Clear sensitive values</button>
+        </div>
+        <p id="status" role="status" aria-live="polite"></p>
+    </form>
+
+    <label>
+        Generated client assertion
+        <textarea id="token" readonly placeholder="The generated assertion will appear here."></textarea>
+    </label>
+    <div class="actions">
+        <button id="copy-button" type="button" disabled>Copy assertion</button>
+    </div>
+</main>
+
+<script>
+    const encoder = new TextEncoder();
+    const form = document.getElementById("token-form");
+    const privateKeyInput = document.getElementById("private-key");
+    const privateKeyFileInput = document.getElementById("private-key-file");
+    const tokenOutput = document.getElementById("token");
+    const copyButton = document.getElementById("copy-button");
+    const clearButton = document.getElementById("clear-button");
+    const status = document.getElementById("status");
+
+    function setStatus(message, kind = "") {
+        status.textContent = message;
+        status.dataset.kind = kind;
+    }
+
+    function toBase64Url(bytes) {
+        let binary = "";
+        for (const byte of bytes) {
+            binary += String.fromCharCode(byte);
+        }
+        return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+    }
+
+    function encodeJson(value) {
+        return toBase64Url(encoder.encode(JSON.stringify(value)));
+    }
+
+    function pemBytes(pem) {
+        const normalized = pem.trim();
+        const base64 = normalized
+            .replace(/-----BEGIN [^-]+-----/, "")
+            .replace(/-----END [^-]+-----/, "")
+            .replace(/\s/g, "");
+
+        if (!base64) {
+            throw new Error("The private key is empty.");
+        }
+
+        let binary;
+        try {
+            binary = atob(base64);
+        } catch {
+            throw new Error("The private key is not valid PEM base64 data.");
+        }
+
+        return Uint8Array.from(binary, character => character.charCodeAt(0));
+    }
+
+    function derLength(length) {
+        if (length < 128) {
+            return Uint8Array.of(length);
+        }
+
+        const bytes = [];
+        let value = length;
+        while (value > 0) {
+            bytes.unshift(value & 0xff);
+            value = Math.floor(value / 256);
+        }
+        return Uint8Array.of(0x80 | bytes.length, ...bytes);
+    }
+
+    function derSequence(contents) {
+        return concatBytes(Uint8Array.of(0x30), derLength(contents.length), contents);
+    }
+
+    function concatBytes(...parts) {
+        const length = parts.reduce((total, part) => total + part.length, 0);
+        const output = new Uint8Array(length);
+        let offset = 0;
+        for (const part of parts) {
+            output.set(part, offset);
+            offset += part.length;
+        }
+        return output;
+    }
+
+    function pkcs1ToPkcs8(pkcs1) {
+        const algorithmIdentifier = Uint8Array.from([
+            0x30, 0x0d,
+            0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01,
+            0x05, 0x00
+        ]);
+        const version = Uint8Array.of(0x02, 0x01, 0x00);
+        const privateKey = concatBytes(Uint8Array.of(0x04), derLength(pkcs1.length), pkcs1);
+        return derSequence(concatBytes(version, algorithmIdentifier, privateKey));
+    }
+
+    function randomUuid() {
+        if (typeof crypto.randomUUID === "function") {
+            return crypto.randomUUID();
+        }
+
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+        return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+
+    async function importPrivateKey(pem) {
+        if (!pem.includes("-----BEGIN ")) {
+            throw new Error("Use a PEM-encoded private key, including the BEGIN and END lines.");
+        }
+
+        const keyBytes = pemBytes(pem);
+        const pkcs8Bytes = pem.includes("-----BEGIN RSA PRIVATE KEY-----")
+            ? pkcs1ToPkcs8(keyBytes)
+            : keyBytes;
+
+        try {
+            return await crypto.subtle.importKey(
+                "pkcs8",
+                pkcs8Bytes,
+                {
+                    name: "RSASSA-PKCS1-v1_5",
+                    hash: "SHA-256"
+                },
+                false,
+                ["sign"]
+            );
+        } catch {
+            throw new Error(
+                "The private key could not be imported. Ensure it is an unencrypted PKCS#8 or PKCS#1 RSA PEM key."
+            );
+        }
+    }
+
+    privateKeyFileInput.addEventListener("change", async () => {
+        const [file] = privateKeyFileInput.files;
+        if (!file) {
+            return;
+        }
+
+        privateKeyInput.value = await file.text();
+    });
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        setStatus("Generating assertion...");
+        tokenOutput.value = "";
+        copyButton.disabled = true;
+
+        try {
+            const clientId = document.getElementById("client-id").value.trim();
+            const keyId = document.getElementById("key-id").value.trim();
+            const audience = document.getElementById("audience").value.trim();
+            const validity = Number(document.getElementById("validity").value);
+            const privateKey = await importPrivateKey(privateKeyInput.value);
+            const header = encodeJson({ alg: "RS256", typ: "JWT", kid: keyId });
+            const payload = encodeJson({
+                iss: clientId,
+                sub: clientId,
+                aud: audience,
+                jti: randomUuid(),
+                exp: Math.floor(Date.now() / 1000) + validity
+            });
+            const signingInput = `${header}.${payload}`;
+            const signature = await crypto.subtle.sign(
+                "RSASSA-PKCS1-v1_5",
+                privateKey,
+                encoder.encode(signingInput)
+            );
+
+            tokenOutput.value = `${signingInput}.${toBase64Url(new Uint8Array(signature))}`;
+            copyButton.disabled = false;
+            setStatus("Assertion generated successfully.", "success");
+        } catch (error) {
+            setStatus(error instanceof Error ? error.message : "Unable to generate the assertion.", "error");
+        }
+    });
+
+    copyButton.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(tokenOutput.value);
+            setStatus("Assertion copied to the clipboard.", "success");
+        } catch {
+            tokenOutput.focus();
+            tokenOutput.select();
+            setStatus("Clipboard access was blocked. The assertion is selected for manual copying.", "error");
+        }
+    });
+
+    clearButton.addEventListener("click", () => {
+        privateKeyInput.value = "";
+        privateKeyFileInput.value = "";
+        tokenOutput.value = "";
+        copyButton.disabled = true;
+        setStatus("Sensitive values cleared.", "success");
+    });
+</script>
+</body>
+</html>
