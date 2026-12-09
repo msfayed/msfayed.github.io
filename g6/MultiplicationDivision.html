@@ -1,0 +1,2957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="sticker">
+  <title>Grade 6 Decimal Multiplication &amp; Division Practice</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Sticker) */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+
+      /* Ink */
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+
+      /* Rules */
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+
+      /* Accents */
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --on-primary-container: #2e1a28;
+      --secondary: #7c52aa;
+      --on-secondary: #ffffff;
+      --secondary-container: #ede4f7;
+      --tertiary: #0096cc;
+      --tertiary-container: #dff4fc;
+      --error: #c53030;
+      --on-error: #ffffff;
+      --error-container: #fdeaea;
+
+      /* Data series */
+      --data-1: #c2207f;
+      --data-2: #7c52aa;
+      --data-3: #0096cc;
+      --data-4: #d96a00;
+      --data-context: #c8b8d0;
+
+      /* Semantic */
+      --positive: #1c7c46;
+      --positive-container: #e2f6ea;
+      --warning: #b85800;
+      --warning-container: #fff2e2;
+      --focus: #c2207f;
+
+      /* Fonts */
+      --font-headline: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-label: 'DM Sans', system-ui, -apple-system, sans-serif;
+
+      /* Shape */
+      --rounded: 1rem;
+      --rounded-lg: 2rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --shadow-pink: 0 4px 16px rgb(224 64 160 / 0.2);
+      --shadow-pink-deep: 0 10px 28px rgb(224 64 160 / 0.32);
+      --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.2);
+      --shadow-grape-deep: 0 10px 28px rgb(124 82 170 / 0.3);
+      --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.2);
+      --pop-scale: scale(1.03);
+      --press-scale: scale(0.97);
+      --lift: translateY(-4px);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.85rem, 1.4rem + 1.5vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+    }
+
+    .title-block {
+      max-width: 65ch;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      margin-bottom: var(--space-sm);
+    }
+
+    h1.display {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    h1.display em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .lede {
+      margin: var(--space-sm) 0 0;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons & Chips (Pills everywhere) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      border: 0;
+      border-radius: var(--rounded-full);
+      padding: var(--space-sm) var(--space-lg);
+      min-height: 44px;
+      font-size: var(--body-size);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: var(--pop-scale);
+    }
+    .btn:active:not(:disabled) {
+      transform: var(--press-scale);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: var(--shadow-pink-deep);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      box-shadow: var(--shadow-grape-deep);
+    }
+
+    .btn-surface {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-sky);
+    }
+
+    .btn-quiet {
+      background: var(--surface-container);
+      color: var(--primary);
+    }
+
+    .btn-danger-ghost {
+      background: var(--surface-container);
+      color: var(--error);
+    }
+
+    .status-toast {
+      background: var(--positive-container);
+      color: var(--positive);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .status-toast.visible {
+      display: inline-flex;
+      animation: popIn var(--dur-short) var(--ease-bounce);
+    }
+
+    /* Progress Bento Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-lg);
+    }
+    .stats-grid .card:nth-child(3n+2) { box-shadow: var(--shadow-sky); }
+    .stats-grid .card:nth-child(3n+3) { box-shadow: var(--shadow-grape); }
+
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .stat-value {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+    .stat-value.accent { color: var(--primary); }
+
+    .stat-caption {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+      font-weight: 500;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      margin-top: var(--space-sm);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--tertiary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .progress-fill.pink { background: var(--primary); }
+    .progress-fill.grape { background: var(--secondary); }
+
+    /* Topic & Filter Controls */
+    .controls-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-grape);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--surface-container-high);
+      padding: var(--space-xs);
+      border-radius: var(--rounded-full);
+    }
+
+    .seg-btn {
+      border: 0;
+      border-radius: var(--rounded-full);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 40px;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out);
+    }
+    .seg-btn:hover {
+      color: var(--on-surface);
+      transform: var(--pop-scale);
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .chip-group-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .chip {
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 36px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .chip:hover {
+      transform: var(--pop-scale);
+    }
+    .chip.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+
+    /* Question Map Pills */
+    .q-map {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .q-pill {
+      border: 0;
+      border-radius: var(--rounded-full);
+      min-width: 40px;
+      height: 34px;
+      padding: 0 var(--space-sm);
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      transition: transform var(--dur-micro) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .q-pill:hover {
+      transform: var(--pop-scale);
+    }
+    .q-pill.solved {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .q-pill.missed {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+    .q-pill.current {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+      transform: var(--pop-scale);
+    }
+
+    /* Main Workspace (Asymmetric 2-column layout) */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .question-stage {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .helper-stage {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-sky);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .q-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .badge-mult {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .badge-div {
+      background: var(--secondary-container);
+      color: var(--secondary);
+    }
+    .badge-skill {
+      background: var(--tertiary-container);
+      color: var(--on-surface);
+    }
+    .badge-challenge {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+
+    .q-counter {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .question-prompt {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.25rem, 1.08rem + 0.6vw, 1.55rem);
+      line-height: 1.35;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .expression-box {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      width: fit-content;
+    }
+
+    /* Input Area */
+    .answer-form {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+      flex: 1 1 220px;
+    }
+
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .unit-tag {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--on-surface-variant);
+      padding: 0 var(--space-xs);
+    }
+
+    .pill-input {
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 1.125rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .pill-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface-container-low);
+      box-shadow: var(--shadow-pink);
+    }
+
+    /* Multiple Choice Options */
+    .mc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .mc-option {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      width: 100%;
+      min-height: 52px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .mc-option:hover:not(:disabled) {
+      transform: var(--pop-scale);
+      border-color: var(--primary);
+      background: var(--surface-container-low);
+    }
+    .mc-option.selected {
+      border-color: var(--primary);
+      background: var(--primary-container);
+      box-shadow: var(--shadow-pink);
+    }
+    .mc-option.correct {
+      border-color: var(--positive);
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .mc-option.wrong {
+      border-color: var(--error);
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    .mc-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 800;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    .nav-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: none;
+      gap: var(--space-sm);
+      animation: popIn var(--dur-short) var(--ease-bounce);
+    }
+    .feedback-box.visible {
+      display: grid;
+    }
+    .feedback-box.correct {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .feedback-box.incorrect {
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .feedback-box.hint {
+      background: var(--secondary-container);
+      color: var(--secondary);
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .feedback-body {
+      color: var(--on-surface);
+      font-weight: 500;
+      line-height: 1.55;
+    }
+
+    /* Visual Model & Strategy Pad */
+    .helper-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .helper-subtitle {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .visual-box {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .area-grid {
+      display: grid;
+      gap: 6px;
+    }
+
+    .area-cell {
+      background: var(--surface-container-low);
+      border-radius: 12px;
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      box-shadow: var(--shadow-pink);
+    }
+
+    .area-cell .part-expr {
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    .area-cell .part-val {
+      color: var(--primary);
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .estimate-pill {
+      background: var(--tertiary-container);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .strategy-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Quiz Sprint Banner */
+    .sprint-banner {
+      display: none;
+      background: var(--secondary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+    .sprint-banner.visible {
+      display: flex;
+    }
+
+    /* Scratchpad Estimator */
+    .scratchpad-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .scratchpad-op {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: var(--secondary);
+    }
+    .scratchpad-result {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    .app-footer {
+      text-align: left;
+      padding: var(--space-md) 0 var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-xl);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: var(--space-md);
+      justify-items: center;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .question-stage {
+        padding: var(--space-lg);
+      }
+      .app-header {
+        align-items: flex-start;
+      }
+      .scratchpad-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="title-block">
+        <div class="kicker">Grade 6 Mathematics &bull; Decimal Operations</div>
+        <h1 class="display">Decimal Multiplication &amp; <em>Division</em> Practice</h1>
+        <p class="lede">
+          Master multiplying and dividing decimals, front-end estimation, decimal placement, and real-world word problems with instant feedback and visual models.
+        </p>
+      </div>
+      <div class="header-actions">
+        <span id="status-toast" class="status-toast" role="status" aria-live="polite"></span>
+        <button type="button" class="btn btn-secondary" onclick="downloadOfflineApp()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download Offline App
+        </button>
+        <button type="button" class="btn btn-surface" onclick="exportProgressReport()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          Export Report
+        </button>
+        <button type="button" id="reset-btn" class="btn btn-danger-ghost" onclick="handleResetProgress(this)">
+          Reset Progress
+        </button>
+      </div>
+    </header>
+
+    <!-- Progress Dashboard -->
+    <section class="stats-grid" aria-label="Practice progress summary">
+      <div class="card">
+        <div class="stat-label">Total Mastery</div>
+        <div class="stat-row">
+          <div id="stat-total-solved" class="stat-value accent">0 / 48</div>
+          <div id="stat-total-pct" class="stat-caption">0% complete</div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="bar-total" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label">Decimal Multiplication</div>
+        <div class="stat-row">
+          <div id="stat-mult-solved" class="stat-value">0 / 24</div>
+          <div id="stat-mult-acc" class="stat-caption">-- accuracy</div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="bar-mult" class="progress-fill pink"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label">Decimal Division</div>
+        <div class="stat-row">
+          <div id="stat-div-solved" class="stat-value">0 / 24</div>
+          <div id="stat-div-acc" class="stat-caption">-- accuracy</div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="bar-div" class="progress-fill grape"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label">Practice Streak</div>
+        <div class="stat-row">
+          <div id="stat-streak" class="stat-value">0</div>
+          <div id="stat-best-streak" class="stat-caption">Best: 0</div>
+        </div>
+        <div id="stat-attempts" class="stat-caption">Answer questions to start your streak!</div>
+      </div>
+    </section>
+
+    <!-- Controls & Question Navigator -->
+    <section class="controls-card" aria-label="Topic filters and question map">
+      <div class="controls-top">
+        <div class="segmented" role="tablist" aria-label="Topic selector">
+          <button type="button" class="seg-btn active" data-topic="all" onclick="setTopic('all')">All Topics (48)</button>
+          <button type="button" class="seg-btn" data-topic="multiplication" onclick="setTopic('multiplication')">Multiplication (24)</button>
+          <button type="button" class="seg-btn" data-topic="division" onclick="setTopic('division')">Division (24)</button>
+          <button type="button" class="seg-btn" data-topic="word" onclick="setTopic('word')">Word Problems (21)</button>
+          <button type="button" class="seg-btn" data-topic="estimation" onclick="setTopic('estimation')">Estimation &amp; Placement (7)</button>
+        </div>
+
+        <button type="button" id="sprint-toggle-btn" class="btn btn-primary" onclick="toggleSprintMode()">
+          Start 10-Question Quiz Sprint
+        </button>
+      </div>
+
+      <div id="sprint-banner" class="sprint-banner" role="status">
+        <div>
+          <strong id="sprint-title">Quiz Sprint Active</strong>
+          <span id="sprint-progress-text"> — Question 1 of 10</span>
+        </div>
+        <button type="button" class="btn btn-quiet" onclick="exitSprintMode()">Exit Sprint</button>
+      </div>
+
+      <div class="filter-row">
+        <div class="chip-group">
+          <span class="chip-group-label">Filter:</span>
+          <button type="button" class="chip active" data-filter="all" onclick="setStatusFilter('all')">Show All</button>
+          <button type="button" class="chip" data-filter="unsolved" onclick="setStatusFilter('unsolved')">Unsolved Only</button>
+          <button type="button" class="chip" data-filter="challenge" onclick="setStatusFilter('challenge')">Challenge</button>
+        </div>
+        <div id="visible-count-label" class="q-counter">Showing 48 questions</div>
+      </div>
+
+      <div id="question-map" class="q-map" aria-label="Question navigator"></div>
+    </section>
+
+    <!-- Main Interactive Workspace -->
+    <section class="workspace-grid" aria-label="Practice question and visual strategy pad">
+      <!-- Active Question Card -->
+      <div class="question-stage" id="question-stage">
+        <div class="q-meta-row">
+          <div id="q-badges" class="badge-group"></div>
+          <div id="q-counter" class="q-counter">Question 1 of 48</div>
+        </div>
+
+        <h2 id="q-prompt" class="question-prompt">Loading question…</h2>
+
+        <div id="q-expression-wrap" class="expression-box" aria-live="polite"></div>
+
+        <form id="answer-form" class="answer-form" onsubmit="submitAnswer(event)">
+          <!-- Numeric Input Panel -->
+          <div id="numeric-input-panel" class="input-row">
+            <div class="field-group">
+              <label for="answer-input" class="field-label">Your Answer</label>
+              <div class="input-wrap">
+                <span id="unit-prefix" class="unit-tag" aria-hidden="true"></span>
+                <input
+                  id="answer-input"
+                  class="pill-input"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="Enter a number…"
+                >
+                <span id="unit-suffix" class="unit-tag" aria-hidden="true"></span>
+              </div>
+            </div>
+            <button type="submit" id="check-btn" class="btn btn-primary">Check Answer</button>
+          </div>
+
+          <!-- Multiple Choice Panel -->
+          <div id="mc-input-panel" class="mc-grid" style="display:none;"></div>
+
+          <div class="action-bar">
+            <div class="nav-btns">
+              <button type="button" class="btn btn-quiet" onclick="showHint()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                Strategy Hint
+              </button>
+              <button type="button" id="reveal-btn" class="btn btn-quiet" onclick="revealSolution()">Show Step-by-Step</button>
+            </div>
+            <div class="nav-btns">
+              <button type="button" id="prev-btn" class="btn btn-surface" onclick="navigateQuestion(-1)">Previous</button>
+              <button type="button" id="next-btn" class="btn btn-secondary" onclick="navigateQuestion(1)">Next Question</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="feedback-box" class="feedback-box" role="status" aria-live="polite">
+          <div id="feedback-title" class="feedback-title"></div>
+          <div id="feedback-body" class="feedback-body"></div>
+        </div>
+      </div>
+
+      <!-- Visual Strategy & Estimator Pad -->
+      <aside class="helper-stage" aria-label="Visual strategy guide and estimator">
+        <div>
+          <h3 class="helper-title">Visual Strategy Pad</h3>
+          <p id="helper-subtitle" class="helper-subtitle">Use estimation and place-value models to check if your answer makes sense.</p>
+        </div>
+
+        <div class="estimate-pill" id="front-end-box">
+          <strong>Front-End Check:</strong> <span id="front-end-text">Estimate using whole numbers first.</span>
+        </div>
+
+        <div class="visual-box">
+          <div class="stat-label" id="model-heading">Place-Value Breakdown</div>
+          <div id="visual-model-area" class="area-grid"></div>
+          <button type="button" id="toggle-model-btn" class="btn btn-quiet" onclick="toggleVisualScaffold()">
+            Reveal Model Breakdown
+          </button>
+        </div>
+
+        <div class="visual-box">
+          <div class="stat-label">Quick Mental-Math Estimator</div>
+          <div class="scratchpad-grid">
+            <div>
+              <label for="est-a" class="field-label">Rounded #1</label>
+              <input id="est-a" class="pill-input" type="number" step="any" value="15" oninput="updateScratchpad()">
+            </div>
+            <div class="scratchpad-op" id="est-op-display">&times;</div>
+            <div>
+              <label for="est-b" class="field-label">Rounded #2</label>
+              <input id="est-b" class="pill-input" type="number" step="any" value="4" oninput="updateScratchpad()">
+            </div>
+          </div>
+          <div id="est-result" class="scratchpad-result">Estimate: 60</div>
+        </div>
+
+        <div>
+          <div class="stat-label">Grade 6 Checklist</div>
+          <ul class="strategy-list">
+            <li>Estimate with whole numbers before calculating to know where the decimal point belongs.</li>
+            <li>For multiplication, break decimals into place-value parts (ones, tenths, hundredths).</li>
+            <li>For division, share flats, rods, and cubes equally, regrouping leftovers into smaller parts.</li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="app-footer">
+      Grounded in Grade 6 Mathematics curriculum outcomes for multiplication and division of decimals, front-end estimation, and real-world problem solving. Works 100% offline once downloaded.
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // Complete 48-question curriculum bank (24 Multiplication + 24 Division)
+    const QUESTIONS = [
+      // --- MULTIPLICATION (24) ---
+      {
+        id: `M01`,
+        op: `multiplication`,
+        category: `Decimal x Whole`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Multiply the decimal by the whole number.`,
+        expr: `2 × 3.4`,
+        answer: 6.8,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `2 × 3 = 6, so the product is a little more than 6.`,
+        hint: `Break 3.4 into 3 ones + 4 tenths. Multiply each part by 2: (2 × 3) + (2 × 0.4).`,
+        solution: `2 × 3 = 6, and 2 × 0.4 = 0.8. Adding them gives 6 + 0.8 = 6.8.`,
+        parts: [
+          { label: `2 × 3 (ones)`, val: `6` },
+          { label: `2 × 0.4 (tenths)`, val: `0.8` }
+        ],
+        estDefaults: [2, 3, `×`]
+      },
+      {
+        id: `M02`,
+        op: `multiplication`,
+        category: `Area Model`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Use partial products to calculate 3.6 × 2.`,
+        expr: `3.6 × 2`,
+        answer: 7.2,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `Between 3 × 2 = 6 and 4 × 2 = 8 (close to 7).`,
+        hint: `2 groups of 3 is 6, and 2 groups of 0.6 is 1.2 (12 tenths).`,
+        solution: `(3 × 2) + (0.6 × 2) = 6 + 1.2 = 7.2.`,
+        parts: [
+          { label: `3 × 2 (ones)`, val: `6` },
+          { label: `0.6 × 2 (tenths)`, val: `1.2` }
+        ],
+        estDefaults: [4, 2, `×`]
+      },
+      {
+        id: `M03`,
+        op: `multiplication`,
+        category: `Partial Products`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Calculate 5.26 × 5 using place-value parts.`,
+        expr: `5.26 × 5`,
+        answer: 26.3,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `5 × 5 = 25, so the product is just over 25.`,
+        hint: `Multiply 5 by ones (5), tenths (0.2), and hundredths (0.06), then add.`,
+        solution: `(5 × 5) + (5 × 0.2) + (5 × 0.06) = 25 + 1.0 + 0.30 = 26.3.`,
+        parts: [
+          { label: `5 × 5 (ones)`, val: `25` },
+          { label: `5 × 0.2 (tenths)`, val: `1.0` },
+          { label: `5 × 0.06 (hundredths)`, val: `0.30` }
+        ],
+        estDefaults: [5, 5, `×`]
+      },
+      {
+        id: `M04`,
+        op: `multiplication`,
+        category: `Distributive Strategy`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Multiply 6 × 24.2 by breaking 24.2 into 20 + 4 + 0.2.`,
+        expr: `6 × 24.2`,
+        answer: 145.2,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `6 × 24 = 144, so the answer is just above 144.`,
+        hint: `Compute 6 × 20, 6 × 4, and 6 × 0.2 separately, then add all three.`,
+        solution: `120 + 24 + 1.2 = 145.2.`,
+        parts: [
+          { label: `6 × 20 (tens)`, val: `120` },
+          { label: `6 × 4 (ones)`, val: `24` },
+          { label: `6 × 0.2 (tenths)`, val: `1.2` }
+        ],
+        estDefaults: [6, 24, `×`]
+      },
+      {
+        id: `M05`,
+        op: `multiplication`,
+        category: `Decimal Placement`,
+        isWord: false,
+        isEstimation: true,
+        challenge: false,
+        type: `mc`,
+        prompt: `The decimal point is missing in the product: 2.34 × 6 = 1404. Use front-end estimation to choose the correct product.`,
+        expr: `2.34 × 6 = ?`,
+        choices: [`1.404`, `14.04`, `140.4`, `0.1404`],
+        correctChoice: 1,
+        frontEnd: `2 × 6 = 12 and 3 × 6 = 18, so the product must be between 12 and 18.`,
+        hint: `Look at the front-end digits: 2 × 6 = 12. Which option is close to 12?`,
+        solution: `Since 2 × 6 = 12 and 2.34 is a bit more than 2, the product is 14.04.`,
+        parts: [
+          { label: `Front-end estimate (2 × 6)`, val: `12` },
+          { label: `Exact placement`, val: `14.04` }
+        ],
+        estDefaults: [2, 6, `×`]
+      },
+      {
+        id: `M06`,
+        op: `multiplication`,
+        category: `Decimal Placement`,
+        isWord: false,
+        isEstimation: true,
+        challenge: false,
+        type: `mc`,
+        prompt: `Use front-end estimation to find the exact product of 15.205 × 4.`,
+        expr: `15.205 × 4 = ?`,
+        choices: [`6.082`, `60.82`, `608.2`, `0.6082`],
+        correctChoice: 1,
+        frontEnd: `15 × 4 = 60, so the product is slightly greater than 60.`,
+        hint: `Think 15 × 4 = 60. Only one choice is just over 60.`,
+        solution: `15 × 4 = 60 and 0.205 × 4 = 0.82, giving 60.82.`,
+        parts: [
+          { label: `15 × 4 (whole part)`, val: `60` },
+          { label: `0.205 × 4 (thousandths)`, val: `0.82` }
+        ],
+        estDefaults: [15, 4, `×`]
+      },
+      {
+        id: `M07`,
+        op: `multiplication`,
+        category: `Word Problem`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Three music albums cost $12.69 each. How much money do you need to buy all three albums?`,
+        expr: `3 × $12.69`,
+        answer: 38.07,
+        tolerance: 0.001,
+        unitPrefix: `$`,
+        unitSuffix: ``,
+        frontEnd: `3 × $12 = $36 and 3 × $13 = $39, so expect between $36 and $39.`,
+        hint: `Multiply $12 × 3 = $36 and $0.69 × 3 = $2.07.`,
+        solution: `$36 + $2.07 = $38.07.`,
+        parts: [
+          { label: `3 × $12`, val: `$36.00` },
+          { label: `3 × $0.60`, val: `$1.80` },
+          { label: `3 × $0.09`, val: `$0.27` }
+        ],
+        estDefaults: [3, 13, `×`]
+      },
+      {
+        id: `M08`,
+        op: `multiplication`,
+        category: `Word Problem`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Milk at school costs $0.55 per carton. If 8 students in your class each order one milk per day, how much does it cost for one day?`,
+        expr: `8 × $0.55`,
+        answer: 4.4,
+        tolerance: 0.001,
+        unitPrefix: `$`,
+        unitSuffix: ``,
+        frontEnd: `8 × $0.50 = $4.00, so the total is just over $4.00.`,
+        hint: `Multiply 8 × $0.50 = $4.00, plus 8 × $0.05 = $0.40.`,
+        solution: `$4.00 + $0.40 = $4.40.`,
+        parts: [
+          { label: `8 × $0.50`, val: `$4.00` },
+          { label: `8 × $0.05`, val: `$0.40` }
+        ],
+        estDefaults: [8, 0.5, `×`]
+      },
+      {
+        id: `M09`,
+        op: `multiplication`,
+        category: `Word Problem`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `A class spends $4.40 per day on school milk. How much will milk cost for a full 5-day school week?`,
+        expr: `5 × $4.40`,
+        answer: 22,
+        tolerance: 0.001,
+        unitPrefix: `$`,
+        unitSuffix: ``,
+        frontEnd: `5 × $4 = $20, so the weekly cost is a bit over $20.`,
+        hint: `Multiply 5 × $4 = $20 and 5 × $0.40 = $2.00.`,
+        solution: `$20 + $2.00 = $22.00.`,
+        parts: [
+          { label: `5 × $4.00`, val: `$20.00` },
+          { label: `5 × $0.40`, val: `$2.00` }
+        ],
+        estDefaults: [5, 4, `×`]
+      },
+      {
+        id: `M10`,
+        op: `multiplication`,
+        category: `Word Problem`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Jean works at the library for $10.65 per hour. On Saturday he worked 8 hours. What were his total earnings?`,
+        expr: `8 × $10.65`,
+        answer: 85.2,
+        tolerance: 0.001,
+        unitPrefix: `$`,
+        unitSuffix: ``,
+        frontEnd: `8 × $10 = $80 and 8 × $11 = $88, so around $85.`,
+        hint: `Split $10.65 into $10 + $0.60 + $0.05 and multiply each by 8.`,
+        solution: `8 × $10 = $80, 8 × $0.60 = $4.80, 8 × $0.05 = $0.40. Total = $85.20.`,
+        parts: [
+          { label: `8 × $10`, val: `$80.00` },
+          { label: `8 × $0.60`, val: `$4.80` },
+          { label: `8 × $0.05`, val: `$0.40` }
+        ],
+        estDefaults: [8, 11, `×`]
+      },
+      {
+        id: `M11`,
+        op: `multiplication`,
+        category: `Word Problem`,
+        isWord: true,
+        isEstimation: false,
+        challenge: true,
+        type: `numeric`,
+        prompt: `One school basketball jersey costs $18.49. What is the exact cost to buy 9 jerseys for the team?`,
+        expr: `9 × $18.49`,
+        answer: 166.41,
+        tolerance: 0.001,
+        unitPrefix: `$`,
+        unitSuffix: ``,
+        frontEnd: `9 × $18 = $162 and 9 × $20 = $180.`,
+        hint: `Try 9 × $18.50 = $166.50, then subtract 9 cents (9 × $0.01)!`,
+        solution: `(9 × $18) + (9 × $0.40) + (9 × $0.09) = $162 + $3.60 + $0.81 = $166.41.`,
+        parts: [
+          { label: `9 × $18`, val: `$162.00` },
+          { label: `9 × $0.40`, val: `$3.60` },
+          { label: `9 × $0.09`, val: `$0.81` }
+        ],
+        estDefaults: [9, 18, `×`]
+      },
+      {
+        id: `M12`,
+        op: `multiplication`,
+        category: `Error Check`,
+        isWord: true,
+        isEstimation: true,
+        challenge: false,
+        type: `mc`,
+        prompt: `The cashier told Samantha that 3 kg of grapes at $3.39/kg cost $11.97. How did estimation show the cashier made a mistake?`,
+        expr: `3 × $3.39 vs $11.97`,
+        choices: [
+          `3 × $3.40 = $10.20, so $11.97 is too high`,
+          `3 × $3.00 = $9.00, so it must cost $9.00`,
+          `3 × $4.00 = $12.00, so $11.97 is too low`,
+          `$3.39 × 3 equals $33.90`
+        ],
+        correctChoice: 0,
+        frontEnd: `3.39 is a little less than 3.40, and 3 × $3.40 = $10.20.`,
+        hint: `Compare $3.39 to $3.40 or $3.50. Could 3 kg cost almost $12?`,
+        solution: `Since $3.39 is less than $3.50, 3 kg must cost less than $10.50 ($10.17 exact), so $11.97 is too high.`,
+        parts: [
+          { label: `Estimate (3 × $3.40)`, val: `$10.20` },
+          { label: `Exact cost (3 × $3.39)`, val: `$10.17` }
+        ],
+        estDefaults: [3, 3.4, `×`]
+      },
+      {
+        id: `M13`,
+        op: `multiplication`,
+        category: `Decimal x Decimal`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Multiply two decimals less than 1: 0.4 × 0.7.`,
+        expr: `0.4 × 0.7`,
+        answer: 0.28,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `Both factors are less than 1, so the product is smaller than 0.4 and 0.7!`,
+        hint: `4 tenths × 7 tenths = 28 hundredths.`,
+        solution: `4 × 7 = 28. Tenths times tenths gives hundredths, so 0.4 × 0.7 = 0.28.`,
+        parts: [
+          { label: `4 tenths × 7 tenths`, val: `28 hundredths` },
+          { label: `Decimal form`, val: `0.28` }
+        ],
+        estDefaults: [0.5, 0.7, `×`]
+      },
+      {
+        id: `M14`,
+        op: `multiplication`,
+        category: `Decimal x Decimal`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Calculate 0.6 × 0.8.`,
+        expr: `0.6 × 0.8`,
+        answer: 0.48,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `0.6 × 1 = 0.6, so 0.6 × 0.8 must be a bit less than 0.6.`,
+        hint: `Think 6 × 8 = 48. Since both numbers are in tenths, the result is in hundredths.`,
+        solution: `6 tenths × 8 tenths = 48 hundredths = 0.48.`,
+        parts: [
+          { label: `6 × 8`, val: `48` },
+          { label: `Place value (tenths × tenths)`, val: `0.48` }
+        ],
+        estDefaults: [0.6, 1, `×`]
+      },
+      {
+        id: `M15`,
+        op: `multiplication`,
+        category: `Decimal x Decimal`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Multiply 2.5 × 1.4 using an area model.`,
+        expr: `2.5 × 1.4`,
+        answer: 3.5,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `2 × 1 = 2 and 3 × 1.5 = 4.5, so expect around 3.5.`,
+        hint: `Multiply 2.5 × 1 = 2.5, then add 2.5 × 0.4 = 1.0.`,
+        solution: `(2.5 × 1) + (2.5 × 0.4) = 2.5 + 1.0 = 3.5.`,
+        parts: [
+          { label: `2 × 1`, val: `2.0` },
+          { label: `2 × 0.4`, val: `0.8` },
+          { label: `0.5 × 1`, val: `0.5` },
+          { label: `0.5 × 0.4`, val: `0.2` }
+        ],
+        estDefaults: [2.5, 1, `×`]
+      },
+      {
+        id: `M16`,
+        op: `multiplication`,
+        category: `Rectangle Area`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Find the area of a rectangle that measures 4 cm by 6.5 cm.`,
+        expr: `4 cm × 6.5 cm`,
+        answer: 26,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: `cm²`,
+        frontEnd: `4 × 6 = 24 and 4 × 7 = 28, so halfway is 26.`,
+        hint: `Multiply 4 × 6 = 24, and 4 × 0.5 (half of 4) = 2.`,
+        solution: `24 + 2 = 26 cm².`,
+        parts: [
+          { label: `4 × 6`, val: `24` },
+          { label: `4 × 0.5`, val: `2` }
+        ],
+        estDefaults: [4, 6, `×`]
+      },
+      {
+        id: `M17`,
+        op: `multiplication`,
+        category: `Rectangle Area`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `A rectangular garden bed is 3.5 m long and 2.4 m wide. What is its area in square metres?`,
+        expr: `3.5 m × 2.4 m`,
+        answer: 8.4,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: `m²`,
+        frontEnd: `3 × 2 = 6 and 4 × 2.5 = 10, so around 8.`,
+        hint: `Compute 3.5 × 2 = 7.0, then add 3.5 × 0.4 = 1.4.`,
+        solution: `(3 × 2) + (3 × 0.4) + (0.5 × 2) + (0.5 × 0.4) = 6 + 1.2 + 1.0 + 0.2 = 8.4 m².`,
+        parts: [
+          { label: `3 × 2`, val: `6.0` },
+          { label: `3 × 0.4`, val: `1.2` },
+          { label: `0.5 × 2`, val: `1.0` },
+          { label: `0.5 × 0.4`, val: `0.2` }
+        ],
+        estDefaults: [3.5, 2, `×`]
+      },
+      {
+        id: `M18`,
+        op: `multiplication`,
+        category: `Decimal x Decimal`,
+        isWord: false,
+        isEstimation: false,
+        challenge: true,
+        type: `numeric`,
+        prompt: `Calculate 1.25 × 0.4.`,
+        expr: `1.25 × 0.4`,
+        answer: 0.5,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `1.25 × 0.4 is less than half of 1.25, so just around 0.5.`,
+        hint: `First find 1.25 × 4 = 5, then divide by 10 because we multiplied by 0.4 (4 tenths).`,
+        solution: `1.25 × 4 = 5.00, and 5.00 ÷ 10 = 0.5.`,
+        parts: [
+          { label: `1 × 0.4`, val: `0.4` },
+          { label: `0.25 × 0.4`, val: `0.1` }
+        ],
+        estDefaults: [1, 0.5, `×`]
+      },
+      {
+        id: `M19`,
+        op: `multiplication`,
+        category: `Decimal x Decimal`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Multiply 3.2 × 1.5.`,
+        expr: `3.2 × 1.5`,
+        answer: 4.8,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `3 × 1.5 = 4.5, so slightly more than 4.5.`,
+        hint: `Multiply 3.2 × 1 = 3.2, then add half of 3.2 (which is 1.6).`,
+        solution: `3.2 + 1.6 = 4.8.`,
+        parts: [
+          { label: `3.2 × 1`, val: `3.2` },
+          { label: `3.2 × 0.5`, val: `1.6` }
+        ],
+        estDefaults: [3, 1.5, `×`]
+      },
+      {
+        id: `M20`,
+        op: `multiplication`,
+        category: `Decimal Placement`,
+        isWord: false,
+        isEstimation: true,
+        challenge: false,
+        type: `mc`,
+        prompt: `Without the decimal point, 42 × 13 = 546. What is 4.2 × 1.3?`,
+        expr: `4.2 × 1.3 = ?`,
+        choices: [`0.546`, `5.46`, `54.6`, `546`],
+        correctChoice: 1,
+        frontEnd: `4 × 1 = 4, and 4.2 × 1.3 is a bit more than 4.`,
+        hint: `4 × 1 = 4. Which option is just greater than 4?`,
+        solution: `Since 4 × 1 = 4, placing the decimal gives 5.46.`,
+        parts: [
+          { label: `Front-end (4 × 1)`, val: `4` },
+          { label: `Exact answer`, val: `5.46` }
+        ],
+        estDefaults: [4, 1, `×`]
+      },
+      {
+        id: `M21`,
+        op: `multiplication`,
+        category: `Word Problem`,
+        isWord: true,
+        isEstimation: false,
+        challenge: true,
+        type: `numeric`,
+        prompt: `How much more do 5 cans of juice at $1.29 each cost than 6 cans of juice at $0.99 each?`,
+        expr: `(5 × $1.29) − (6 × $0.99)`,
+        answer: 0.51,
+        tolerance: 0.001,
+        unitPrefix: `$`,
+        unitSuffix: ``,
+        frontEnd: `5 × $1.30 = $6.50 and 6 × $1.00 = $6.00; difference is about $0.50.`,
+        hint: `Find both totals first: 5 × $1.29 = $6.45, and 6 × $0.99 = $5.94.`,
+        solution: `$6.45 − $5.94 = $0.51.`,
+        parts: [
+          { label: `5 × $1.29`, val: `$6.45` },
+          { label: `6 × $0.99`, val: `$5.94` },
+          { label: `Difference`, val: `$0.51` }
+        ],
+        estDefaults: [5, 1.3, `×`]
+      },
+      {
+        id: `M22`,
+        op: `multiplication`,
+        category: `Word Problem`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Maya cuts 4 pieces of craft ribbon that are each 1.36 m long. What is the total length of ribbon she needs?`,
+        expr: `4 × 1.36 m`,
+        answer: 5.44,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: `m`,
+        frontEnd: `4 × 1 = 4 and 4 × 1.5 = 6, so expect between 4 m and 6 m.`,
+        hint: `Add 4 × 1 = 4, 4 × 0.3 = 1.2, and 4 × 0.06 = 0.24.`,
+        solution: `4 + 1.2 + 0.24 = 5.44 m.`,
+        parts: [
+          { label: `4 × 1`, val: `4` },
+          { label: `4 × 0.3`, val: `1.2` },
+          { label: `4 × 0.06`, val: `0.24` }
+        ],
+        estDefaults: [4, 1.4, `×`]
+      },
+      {
+        id: `M23`,
+        op: `multiplication`,
+        category: `Word Problem`,
+        isWord: true,
+        isEstimation: false,
+        challenge: true,
+        type: `numeric`,
+        prompt: `A cyclist rides at a steady speed of 14.5 km/h for 1.6 hours. How many kilometres does she ride?`,
+        expr: `14.5 × 1.6`,
+        answer: 23.2,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: `km`,
+        frontEnd: `14 × 1.5 = 21, so a little more than 21 km.`,
+        hint: `Compute 14.5 × 1 = 14.5, then find 14.5 × 0.6 = 8.7.`,
+        solution: `14.5 + 8.7 = 23.2 km.`,
+        parts: [
+          { label: `14.5 × 1`, val: `14.5` },
+          { label: `14 × 0.6`, val: `8.4` },
+          { label: `0.5 × 0.6`, val: `0.3` }
+        ],
+        estDefaults: [14.5, 1.5, `×`]
+      },
+      {
+        id: `M24`,
+        op: `multiplication`,
+        category: `Decimal x Decimal`,
+        isWord: false,
+        isEstimation: false,
+        challenge: true,
+        type: `numeric`,
+        prompt: `Calculate 2.35 × 0.8.`,
+        expr: `2.35 × 0.8`,
+        answer: 1.88,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `2.35 × 1 = 2.35, so 2.35 × 0.8 must be just under 2.35 (around 1.9).`,
+        hint: `Multiply 2 × 0.8 = 1.6, 0.3 × 0.8 = 0.24, and 0.05 × 0.8 = 0.04.`,
+        solution: `1.6 + 0.24 + 0.04 = 1.88.`,
+        parts: [
+          { label: `2 × 0.8`, val: `1.60` },
+          { label: `0.3 × 0.8`, val: `0.24` },
+          { label: `0.05 × 0.8`, val: `0.04` }
+        ],
+        estDefaults: [2.4, 0.8, `×`]
+      },
+
+      // --- DIVISION (24) ---
+      {
+        id: `D01`,
+        op: `division`,
+        category: `Think Multiplication`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Divide 12.33 by 3 by sharing into 3 equal groups.`,
+        expr: `12.33 ÷ 3`,
+        answer: 4.11,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `12 ÷ 3 = 4, so the quotient is slightly more than 4.`,
+        hint: `Share 12 ones ÷ 3 = 4, 0.3 ÷ 3 = 0.1, and 0.03 ÷ 3 = 0.01.`,
+        solution: `4 + 0.1 + 0.01 = 4.11.`,
+        parts: [
+          { label: `12 ÷ 3 (ones per group)`, val: `4` },
+          { label: `0.3 ÷ 3 (tenths per group)`, val: `0.1` },
+          { label: `0.03 ÷ 3 (hundredths per group)`, val: `0.01` }
+        ],
+        estDefaults: [12, 3, `÷`]
+      },
+      {
+        id: `D02`,
+        op: `division`,
+        category: `Decimal ÷ Whole`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Divide 8.46 by 2.`,
+        expr: `8.46 ÷ 2`,
+        answer: 4.23,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `8 ÷ 2 = 4, so the quotient is a bit over 4.`,
+        hint: `Halve each place value: half of 8 is 4, half of 0.4 is 0.2, half of 0.06 is 0.03.`,
+        solution: `4 + 0.2 + 0.03 = 4.23.`,
+        parts: [
+          { label: `8 ÷ 2`, val: `4` },
+          { label: `0.4 ÷ 2`, val: `0.2` },
+          { label: `0.06 ÷ 2`, val: `0.03` }
+        ],
+        estDefaults: [8, 2, `÷`]
+      },
+      {
+        id: `D03`,
+        op: `division`,
+        category: `Regrouping Division`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Divide 6.05 by 5. Remember to trade any leftover whole flat for 10 tenths!`,
+        expr: `6.05 ÷ 5`,
+        answer: 1.21,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `5 ÷ 5 = 1, so the quotient is a little over 1.`,
+        hint: `Put 1 in each of the 5 groups (uses 5). Trade the leftover 1 flat for 10 tenths: 10 tenths ÷ 5 = 0.2. Finally 0.05 ÷ 5 = 0.01.`,
+        solution: `1 + 0.2 + 0.01 = 1.21.`,
+        parts: [
+          { label: `5 ÷ 5 (ones)`, val: `1` },
+          { label: `1.0 traded for 10 tenths ÷ 5`, val: `0.2` },
+          { label: `0.05 ÷ 5 (hundredths)`, val: `0.01` }
+        ],
+        estDefaults: [6, 5, `÷`]
+      },
+      {
+        id: `D04`,
+        op: `division`,
+        category: `Regrouping Division`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Calculate 45.2 ÷ 4 by sharing tens, ones, and trading leftovers into tenths.`,
+        expr: `45.2 ÷ 4`,
+        answer: 11.3,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `44 ÷ 4 = 11, so expect just over 11.`,
+        hint: `44 ÷ 4 = 11 with 1.2 left over. Trade 1.2 into 12 tenths: 12 tenths ÷ 4 = 3 tenths.`,
+        solution: `11 + 0.3 = 11.3.`,
+        parts: [
+          { label: `40 ÷ 4 (tens)`, val: `10` },
+          { label: `4 ÷ 4 (ones)`, val: `1` },
+          { label: `1.2 (12 tenths) ÷ 4`, val: `0.3` }
+        ],
+        estDefaults: [44, 4, `÷`]
+      },
+      {
+        id: `D05`,
+        op: `division`,
+        category: `Regrouping Division`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Divide 3.42 by 3.`,
+        expr: `3.42 ÷ 3`,
+        answer: 1.14,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `3 ÷ 3 = 1, so the quotient is between 1 and 2.`,
+        hint: `3 ÷ 3 = 1. Share 0.3 ÷ 3 = 0.1, leaving 0.12 (12 hundredths). 12 hundredths ÷ 3 = 0.04.`,
+        solution: `1 + 0.1 + 0.04 = 1.14.`,
+        parts: [
+          { label: `3 ÷ 3`, val: `1` },
+          { label: `0.3 ÷ 3`, val: `0.1` },
+          { label: `0.12 ÷ 3`, val: `0.04` }
+        ],
+        estDefaults: [3, 3, `÷`]
+      },
+      {
+        id: `D06`,
+        op: `division`,
+        category: `Regrouping Division`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Divide 2.3 by 2. (Hint: 2.3 is the same as 2.30!)`,
+        expr: `2.3 ÷ 2`,
+        answer: 1.15,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `2 ÷ 2 = 1 and 2.4 ÷ 2 = 1.2, so halfway is 1.15.`,
+        hint: `2 ÷ 2 = 1. Trade 0.30 (30 hundredths) ÷ 2 = 0.15.`,
+        solution: `1 + 0.15 = 1.15.`,
+        parts: [
+          { label: `2 ÷ 2`, val: `1` },
+          { label: `0.2 ÷ 2`, val: `0.1` },
+          { label: `0.10 ÷ 2`, val: `0.05` }
+        ],
+        estDefaults: [2.4, 2, `÷`]
+      },
+      {
+        id: `D07`,
+        op: `division`,
+        category: `Decimal ÷ Whole`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Calculate 18.72 ÷ 6.`,
+        expr: `18.72 ÷ 6`,
+        answer: 3.12,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `18 ÷ 6 = 3, so expect just over 3.`,
+        hint: `18 ÷ 6 = 3. Then divide 0.72 (72 hundredths) by 6.`,
+        solution: `18 ÷ 6 = 3, and 72 hundredths ÷ 6 = 12 hundredths = 0.12. Answer: 3.12.`,
+        parts: [
+          { label: `18 ÷ 6`, val: `3` },
+          { label: `0.72 ÷ 6`, val: `0.12` }
+        ],
+        estDefaults: [18, 6, `÷`]
+      },
+      {
+        id: `D08`,
+        op: `division`,
+        category: `Compatible Numbers`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Divide 29.4 by 7.`,
+        expr: `29.4 ÷ 7`,
+        answer: 4.2,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `28 ÷ 7 = 4, so the quotient is slightly above 4.`,
+        hint: `Split 29.4 into 28 + 1.4. Both are multiples of 7!`,
+        solution: `(28 ÷ 7) + (1.4 ÷ 7) = 4 + 0.2 = 4.2.`,
+        parts: [
+          { label: `28 ÷ 7`, val: `4` },
+          { label: `1.4 ÷ 7`, val: `0.2` }
+        ],
+        estDefaults: [28, 7, `÷`]
+      },
+      {
+        id: `D09`,
+        op: `division`,
+        category: `Small Decimals`,
+        isWord: false,
+        isEstimation: false,
+        challenge: true,
+        type: `numeric`,
+        prompt: `Divide 0.72 by 8. Watch the place value carefully!`,
+        expr: `0.72 ÷ 8`,
+        answer: 0.09,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `0.72 is less than 0.80, and 0.80 ÷ 8 = 0.10, so expect just under 0.1.`,
+        hint: `72 hundredths ÷ 8 = 9 hundredths. How do you write 9 hundredths as a decimal?`,
+        solution: `0.72 = 72 hundredths. 72 ÷ 8 = 9, so 9 hundredths = 0.09.`,
+        parts: [
+          { label: `0.72 as hundredths`, val: `72 hundredths` },
+          { label: `72 hundredths ÷ 8`, val: `0.09` }
+        ],
+        estDefaults: [0.8, 8, `÷`]
+      },
+      {
+        id: `D10`,
+        op: `division`,
+        category: `Regrouping Division`,
+        isWord: false,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Calculate 5.04 ÷ 4.`,
+        expr: `5.04 ÷ 4`,
+        answer: 1.26,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `4 ÷ 4 = 1, so the quotient is a little greater than 1.`,
+        hint: `4 ÷ 4 = 1, leaving 1.04 (104 hundredths). 104 ÷ 4 = 26.`,
+        solution: `1 + 0.26 = 1.26.`,
+        parts: [
+          { label: `4 ÷ 4`, val: `1` },
+          { label: `0.8 ÷ 4`, val: `0.2` },
+          { label: `0.24 ÷ 4`, val: `0.06` }
+        ],
+        estDefaults: [4, 4, `÷`]
+      },
+      {
+        id: `D11`,
+        op: `division`,
+        category: `Decimal Placement`,
+        isWord: false,
+        isEstimation: true,
+        challenge: false,
+        type: `mc`,
+        prompt: `Use front-end estimation to choose the closest quotient for $25.83 ÷ 4.`,
+        expr: `$25.83 ÷ 4 ≈ ?`,
+        choices: [`$0.65`, `$6.46`, `$64.58`, `$645.75`],
+        correctChoice: 1,
+        frontEnd: `Think $24 ÷ 4 = $6, so the quotient must be a little greater than $6.`,
+        hint: `24 ÷ 4 = 6. Which choice is just above $6?`,
+        solution: `$25.83 ÷ 4 = $6.4575, which rounds to $6.46.`,
+        parts: [
+          { label: `Compatible front-end ($24 ÷ 4)`, val: `$6` },
+          { label: `Nearest cent`, val: `$6.46` }
+        ],
+        estDefaults: [24, 4, `÷`]
+      },
+      {
+        id: `D12`,
+        op: `division`,
+        category: `Front-End Estimation`,
+        isWord: false,
+        isEstimation: true,
+        challenge: false,
+        type: `mc`,
+        prompt: `Estimate the quotient of 424.53 ÷ 8 using front-end division.`,
+        expr: `424.53 ÷ 8 ≈ ?`,
+        choices: [`About 0.5`, `About 5`, `About 50`, `About 500`],
+        correctChoice: 2,
+        frontEnd: `Round 424.53 to 400. Since 40 ÷ 8 = 5, 400 ÷ 8 = 50.`,
+        hint: `Think: 400 ÷ 8. Is the first digit in the ones, tens, or hundreds place?`,
+        solution: `400 ÷ 8 = 50, so the front-end estimate is 5 tens, or about 50.`,
+        parts: [
+          { label: `Round to compatible hundred`, val: `400` },
+          { label: `400 ÷ 8`, val: `50` }
+        ],
+        estDefaults: [400, 8, `÷`]
+      },
+      {
+        id: `D13`,
+        op: `division`,
+        category: `Front-End Estimation`,
+        isWord: false,
+        isEstimation: true,
+        challenge: false,
+        type: `mc`,
+        prompt: `Which compatible-number estimate is closest to 47.19 ÷ 6?`,
+        expr: `47.19 ÷ 6 ≈ ?`,
+        choices: [`About 0.8`, `About 8`, `About 80`, `About 42`],
+        correctChoice: 1,
+        frontEnd: `47.19 is very close to 48, and 48 ÷ 6 = 8.`,
+        hint: `What multiple of 6 is right next to 47.19?`,
+        solution: `Using 48 ÷ 6 = 8 gives a close estimate (exact is 7.865).`,
+        parts: [
+          { label: `Compatible dividend`, val: `48` },
+          { label: `48 ÷ 6`, val: `8` }
+        ],
+        estDefaults: [48, 6, `÷`]
+      },
+      {
+        id: `D14`,
+        op: `division`,
+        category: `Word Problem`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Four people share a pizza that costs $14.56 equally. How much does each person pay?`,
+        expr: `$14.56 ÷ 4`,
+        answer: 3.64,
+        tolerance: 0.001,
+        unitPrefix: `$`,
+        unitSuffix: ``,
+        frontEnd: `$12 ÷ 4 = $3 and $16 ÷ 4 = $4, so between $3 and $4.`,
+        hint: `Share $12 ÷ 4 = $3, then $2.56 (256 cents) ÷ 4 = $0.64.`,
+        solution: `$3.00 + $0.64 = $3.64 per person.`,
+        parts: [
+          { label: `$12.00 ÷ 4`, val: `$3.00` },
+          { label: `$2.40 ÷ 4`, val: `$0.60` },
+          { label: `$0.16 ÷ 4`, val: `$0.04` }
+        ],
+        estDefaults: [14, 4, `÷`]
+      },
+      {
+        id: `D15`,
+        op: `division`,
+        category: `Word Problem`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `You go to a restaurant with 3 friends (4 people total) and the bill is $26.88. If everyone pays an equal share, how much does each person pay?`,
+        expr: `$26.88 ÷ 4`,
+        answer: 6.72,
+        tolerance: 0.001,
+        unitPrefix: `$`,
+        unitSuffix: ``,
+        frontEnd: `$24 ÷ 4 = $6 and $28 ÷ 4 = $7, so close to $6.75.`,
+        hint: `Don't forget: you + 3 friends = 4 people! Split $26.88 into $24 + $2.80 + $0.08.`,
+        solution: `($24 ÷ 4) + ($2.80 ÷ 4) + ($0.08 ÷ 4) = $6 + $0.70 + $0.02 = $6.72.`,
+        parts: [
+          { label: `$24.00 ÷ 4`, val: `$6.00` },
+          { label: `$2.80 ÷ 4`, val: `$0.70` },
+          { label: `$0.08 ÷ 4`, val: `$0.02` }
+        ],
+        estDefaults: [28, 4, `÷`]
+      },
+      {
+        id: `D16`,
+        op: `division`,
+        category: `Word Problem`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Tom worked for 7 hours on Sunday and earned $74.55. How much does he make in one hour?`,
+        expr: `$74.55 ÷ 7`,
+        answer: 10.65,
+        tolerance: 0.001,
+        unitPrefix: `$`,
+        unitSuffix: ``,
+        frontEnd: `$70 ÷ 7 = $10, so a bit over $10 per hour.`,
+        hint: `$70 ÷ 7 = $10, leaving $4.55. Think: $4.20 ÷ 7 = $0.60 and $0.35 ÷ 7 = $0.05.`,
+        solution: `$10 + $0.60 + $0.05 = $10.65 per hour.`,
+        parts: [
+          { label: `$70.00 ÷ 7`, val: `$10.00` },
+          { label: `$4.20 ÷ 7`, val: `$0.60` },
+          { label: `$0.35 ÷ 7`, val: `$0.05` }
+        ],
+        estDefaults: [70, 7, `÷`]
+      },
+      {
+        id: `D17`,
+        op: `division`,
+        category: `Unit Price`,
+        isWord: true,
+        isEstimation: false,
+        challenge: true,
+        type: `mc`,
+        prompt: `Which option is the better buy (lower price per litre) for apple juice?`,
+        expr: `2 L for $1.99  vs  4 L for $3.89`,
+        choices: [
+          `4 L for $3.89 (about $0.97 per L)`,
+          `2 L for $1.99 (about $0.995 per L)`,
+          `Both cost the exact same per litre`,
+          `Not enough information to compare`
+        ],
+        correctChoice: 0,
+        frontEnd: `Double 2 L for $1.99 is 4 L for $3.98, which costs more than $3.89.`,
+        hint: `Compare 4 L of each: 2 × $1.99 = $3.98 vs $3.89.`,
+        solution: `$3.89 ÷ 4 = $0.9725/L, while $1.99 ÷ 2 = $0.995/L. So 4 L for $3.89 is the better buy.`,
+        parts: [
+          { label: `2 L for $1.99 (per litre)`, val: `$0.995/L` },
+          { label: `4 L for $3.89 (per litre)`, val: `$0.9725/L` }
+        ],
+        estDefaults: [4, 4, `÷`]
+      },
+      {
+        id: `D18`,
+        op: `division`,
+        category: `Unit Price`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `mc`,
+        prompt: `Which option is the better buy (lower price per kilogram) for bananas?`,
+        expr: `3 kg for $1.89  vs  5 kg for $3.19`,
+        choices: [
+          `3 kg for $1.89 ($0.63 per kg)`,
+          `5 kg for $3.19 ($0.638 per kg)`,
+          `They are equal in unit price`,
+          `5 kg is always cheaper per kg`
+        ],
+        correctChoice: 0,
+        frontEnd: `$1.89 ÷ 3 = $0.63, while $3.19 ÷ 5 is slightly more than $0.63 ($3.15 ÷ 5 = $0.63).`,
+        hint: `Divide $1.89 ÷ 3 and compare with $3.19 ÷ 5.`,
+        solution: `$1.89 ÷ 3 = $0.63/kg, whereas $3.19 ÷ 5 = $0.638/kg. So 3 kg for $1.89 is cheaper per kilogram!`,
+        parts: [
+          { label: `$1.89 ÷ 3`, val: `$0.63/kg` },
+          { label: `$3.19 ÷ 5`, val: `$0.638/kg` }
+        ],
+        estDefaults: [1.8, 3, `÷`]
+      },
+      {
+        id: `D19`,
+        op: `division`,
+        category: `Word Problem`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `Renee uses 145.8 g of cookie dough to make 9 equal-sized cookies. How many grams of dough are in each cookie?`,
+        expr: `145.8 g ÷ 9`,
+        answer: 16.2,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: `g`,
+        frontEnd: `90 ÷ 9 = 10 and 180 ÷ 9 = 20, so around 16 g.`,
+        hint: `Break 145.8 into 90 + 54 + 1.8. All three divide cleanly by 9!`,
+        solution: `(90 ÷ 9) + (54 ÷ 9) + (1.8 ÷ 9) = 10 + 6 + 0.2 = 16.2 g.`,
+        parts: [
+          { label: `90 ÷ 9`, val: `10` },
+          { label: `54 ÷ 9`, val: `6` },
+          { label: `1.8 ÷ 9`, val: `0.2` }
+        ],
+        estDefaults: [144, 9, `÷`]
+      },
+      {
+        id: `D20`,
+        op: `division`,
+        category: `Word Problem`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `A 7.65 m roll of ribbon is cut into 5 equal pieces. How long is each piece in metres?`,
+        expr: `7.65 m ÷ 5`,
+        answer: 1.53,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: `m`,
+        frontEnd: `5 ÷ 5 = 1 and 10 ÷ 5 = 2, so about 1.5 m.`,
+        hint: `Share 5 ÷ 5 = 1, then 2.5 ÷ 5 = 0.5, and 0.15 ÷ 5 = 0.03.`,
+        solution: `1 + 0.5 + 0.03 = 1.53 m.`,
+        parts: [
+          { label: `5 ÷ 5`, val: `1` },
+          { label: `2.5 ÷ 5`, val: `0.5` },
+          { label: `0.15 ÷ 5`, val: `0.03` }
+        ],
+        estDefaults: [7.5, 5, `÷`]
+      },
+      {
+        id: `D21`,
+        op: `division`,
+        category: `Geometry & Decimals`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `A regular pentagon (5 equal sides) has a perimeter of 21.75 cm. What is the length of one side?`,
+        expr: `21.75 cm ÷ 5`,
+        answer: 4.35,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: `cm`,
+        frontEnd: `20 ÷ 5 = 4, so each side is slightly longer than 4 cm.`,
+        hint: `20 ÷ 5 = 4, leaving 1.75. Think: 1.50 ÷ 5 = 0.30 and 0.25 ÷ 5 = 0.05.`,
+        solution: `4 + 0.30 + 0.05 = 4.35 cm.`,
+        parts: [
+          { label: `20 ÷ 5`, val: `4` },
+          { label: `1.5 ÷ 5`, val: `0.3` },
+          { label: `0.25 ÷ 5`, val: `0.05` }
+        ],
+        estDefaults: [20, 5, `÷`]
+      },
+      {
+        id: `D22`,
+        op: `division`,
+        category: `Remainders in Context`,
+        isWord: true,
+        isEstimation: false,
+        challenge: true,
+        type: `numeric`,
+        prompt: `Three people share $56.00 equally in dollars and cents (without splitting pennies). How much does each person receive?`,
+        expr: `$56.00 ÷ 3`,
+        answer: 18.66,
+        tolerance: 0.001,
+        unitPrefix: `$`,
+        unitSuffix: ``,
+        frontEnd: `$54 ÷ 3 = $18, leaving $2.00 to share.`,
+        hint: `$54 ÷ 3 = $18. Sharing $2.00 (200 cents) among 3 gives 66 cents each with 2 cents left over.`,
+        solution: `Each person receives $18.66 (and $0.02 remains unshared).`,
+        parts: [
+          { label: `$54.00 ÷ 3`, val: `$18.00` },
+          { label: `$1.98 ÷ 3`, val: `$0.66` },
+          { label: `Remainder`, val: `$0.02 unshared` }
+        ],
+        estDefaults: [54, 3, `÷`]
+      },
+      {
+        id: `D23`,
+        op: `division`,
+        category: `Word Problem`,
+        isWord: true,
+        isEstimation: false,
+        challenge: false,
+        type: `numeric`,
+        prompt: `A killer whale measures 9.3 m long, which is 3 times as long as a small calf. How long is the calf?`,
+        expr: `9.3 m ÷ 3`,
+        answer: 3.1,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: `m`,
+        frontEnd: `9 ÷ 3 = 3, so just over 3 m.`,
+        hint: `9 ÷ 3 = 3, and 0.3 ÷ 3 = 0.1.`,
+        solution: `3 + 0.1 = 3.1 m.`,
+        parts: [
+          { label: `9 ÷ 3`, val: `3` },
+          { label: `0.3 ÷ 3`, val: `0.1` }
+        ],
+        estDefaults: [9, 3, `÷`]
+      },
+      {
+        id: `D24`,
+        op: `division`,
+        category: `Zero Placeholder`,
+        isWord: false,
+        isEstimation: false,
+        challenge: true,
+        type: `numeric`,
+        prompt: `Divide 16.32 by 8. Watch carefully for the tenths digit!`,
+        expr: `16.32 ÷ 8`,
+        answer: 2.04,
+        tolerance: 0.0001,
+        unitPrefix: ``,
+        unitSuffix: ``,
+        frontEnd: `16 ÷ 8 = 2, so the answer is just above 2.`,
+        hint: `16 ÷ 8 = 2. Since 3 tenths cannot be shared equally among 8 without regrouping, put 0 in the tenths place and share 32 hundredths ÷ 8.`,
+        solution: `16 ÷ 8 = 2, 0 tenths, and 0.32 ÷ 8 = 0.04. Result: 2.04.`,
+        parts: [
+          { label: `16 ÷ 8 (ones)`, val: `2` },
+          { label: `0.32 ÷ 8 (hundredths)`, val: `0.04` }
+        ],
+        estDefaults: [16, 8, `÷`]
+      }
+    ];
+
+    // App State
+    let appState = {
+      topic: `all`,
+      statusFilter: `all`,
+      currentId: `M01`,
+      results: {}, // { M01: { status: 'correct'|'incorrect', attempts: 1, firstTryCorrect: true, lastAnswer: '...' } }
+      streak: 0,
+      bestStreak: 0,
+      showScaffold: false,
+      sprintActive: false,
+      sprintIds: [],
+      sprintIndex: 0
+    };
+
+    let filteredIds = QUESTIONS.map(function(q) { return q.id; });
+    let selectedMcIndex = null;
+
+    // --- Persistence Helpers ---
+    async function loadSavedState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.results && typeof saved.results === `object`) appState.results = saved.results;
+            if (typeof saved.streak === `number`) appState.streak = saved.streak;
+            if (typeof saved.bestStreak === `number`) appState.bestStreak = saved.bestStreak;
+            if (typeof saved.topic === `string`) appState.topic = saved.topic;
+            if (typeof saved.statusFilter === `string`) appState.statusFilter = saved.statusFilter;
+            if (typeof saved.currentId === `string`) appState.currentId = saved.currentId;
+          }
+        }
+      } catch (e) {
+        // Safe fallback if running standalone
+      }
+    }
+
+    async function saveAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState({
+            topic: appState.topic,
+            statusFilter: appState.statusFilter,
+            currentId: appState.currentId,
+            results: appState.results,
+            streak: appState.streak,
+            bestStreak: appState.bestStreak
+          });
+        }
+      } catch (e) {
+        // Ignore when offline
+      }
+    }
+
+    // --- Filtering & Navigation ---
+    function getFilteredQuestions() {
+      if (appState.sprintActive && appState.sprintIds.length > 0) {
+        return appState.sprintIds
+          .map(function(id) { return QUESTIONS.find(function(q) { return q.id === id; }); })
+          .filter(Boolean);
+      }
+      return QUESTIONS.filter(function(q) {
+        if (appState.topic === `multiplication` && q.op !== `multiplication`) return false;
+        if (appState.topic === `division` && q.op !== `division`) return false;
+        if (appState.topic === `word` && !q.isWord) return false;
+        if (appState.topic === `estimation` && !q.isEstimation) return false;
+
+        if (appState.statusFilter === `unsolved`) {
+          const r = appState.results[q.id];
+          if (r && r.status === `correct`) return false;
+        }
+        if (appState.statusFilter === `challenge` && !q.challenge) return false;
+        return true;
+      });
+    }
+
+    function setTopic(topic) {
+      if (appState.sprintActive) exitSprintMode();
+      appState.topic = topic;
+      document.querySelectorAll(`.seg-btn`).forEach(function(btn) {
+        btn.classList.toggle(`active`, btn.dataset.topic === topic);
+      });
+      syncFilteredSelection();
+      saveAppState();
+    }
+
+    function setStatusFilter(filter) {
+      if (appState.sprintActive) exitSprintMode();
+      appState.statusFilter = filter;
+      document.querySelectorAll(`.chip[data-filter]`).forEach(function(btn) {
+        btn.classList.toggle(`active`, btn.dataset.filter === filter);
+      });
+      syncFilteredSelection();
+      saveAppState();
+    }
+
+    function syncFilteredSelection() {
+      const list = getFilteredQuestions();
+      filteredIds = list.map(function(q) { return q.id; });
+      if (filteredIds.length > 0 && filteredIds.indexOf(appState.currentId) === -1) {
+        appState.currentId = filteredIds[0];
+      }
+      renderAll();
+    }
+
+    function jumpToQuestion(id) {
+      appState.currentId = id;
+      appState.showScaffold = false;
+      selectedMcIndex = null;
+      if (appState.sprintActive) {
+        const idx = appState.sprintIds.indexOf(id);
+        if (idx !== -1) appState.sprintIndex = idx;
+      }
+      renderQuestion();
+      renderQuestionMap();
+      saveAppState();
+    }
+
+    function navigateQuestion(delta) {
+      if (filteredIds.length === 0) return;
+      const idx = filteredIds.indexOf(appState.currentId);
+      const nextIdx = (idx + delta + filteredIds.length) % filteredIds.length;
+      jumpToQuestion(filteredIds[nextIdx]);
+    }
+
+    // --- Quiz Sprint Mode ---
+    function toggleSprintMode() {
+      if (appState.sprintActive) {
+        exitSprintMode();
+        return;
+      }
+      const pool = getFilteredQuestions();
+      const source = pool.length >= 10 ? pool : QUESTIONS;
+      const shuffled = source.slice().sort(function() { return Math.random() - 0.5; });
+      appState.sprintIds = shuffled.slice(0, 10).map(function(q) { return q.id; });
+      appState.sprintActive = true;
+      appState.sprintIndex = 0;
+      appState.currentId = appState.sprintIds[0];
+      appState.showScaffold = false;
+      selectedMcIndex = null;
+
+      const btn = document.getElementById(`sprint-toggle-btn`);
+      if (btn) btn.textContent = `Finish Sprint`;
+      const banner = document.getElementById(`sprint-banner`);
+      if (banner) banner.classList.add(`visible`);
+
+      syncFilteredSelection();
+    }
+
+    function exitSprintMode() {
+      appState.sprintActive = false;
+      appState.sprintIds = [];
+      const btn = document.getElementById(`sprint-toggle-btn`);
+      if (btn) btn.textContent = `Start 10-Question Quiz Sprint`;
+      const banner = document.getElementById(`sprint-banner`);
+      if (banner) banner.classList.remove(`visible`);
+      syncFilteredSelection();
+    }
+
+    // --- Rendering ---
+    function renderAll() {
+      renderStats();
+      renderQuestionMap();
+      renderQuestion();
+    }
+
+    function renderStats() {
+      const totalQ = QUESTIONS.length;
+      const multQs = QUESTIONS.filter(function(q) { return q.op === `multiplication`; });
+      const divQs = QUESTIONS.filter(function(q) { return q.op === `division`; });
+
+      const solvedTotal = QUESTIONS.filter(function(q) {
+        return appState.results[q.id] && appState.results[q.id].status === `correct`;
+      }).length;
+
+      const solvedMult = multQs.filter(function(q) {
+        return appState.results[q.id] && appState.results[q.id].status === `correct`;
+      }).length;
+      const attemptedMult = multQs.filter(function(q) { return appState.results[q.id]; });
+      const firstTryMult = attemptedMult.filter(function(q) { return appState.results[q.id].firstTryCorrect; }).length;
+
+      const solvedDiv = divQs.filter(function(q) {
+        return appState.results[q.id] && appState.results[q.id].status === `correct`;
+      }).length;
+      const attemptedDiv = divQs.filter(function(q) { return appState.results[q.id]; });
+      const firstTryDiv = attemptedDiv.filter(function(q) { return appState.results[q.id].firstTryCorrect; }).length;
+
+      const totalAttempts = Object.keys(appState.results).length;
+
+      setText(`stat-total-solved`, `${solvedTotal} / ${totalQ}`);
+      setText(`stat-total-pct`, `${Math.round((solvedTotal / totalQ) * 100)}% complete`);
+      setBarWidth(`bar-total`, (solvedTotal / totalQ) * 100);
+
+      setText(`stat-mult-solved`, `${solvedMult} / ${multQs.length}`);
+      setText(`stat-mult-acc`, attemptedMult.length ? `${Math.round((firstTryMult / attemptedMult.length) * 100)}% 1st-try` : `-- accuracy`);
+      setBarWidth(`bar-mult`, (solvedMult / multQs.length) * 100);
+
+      setText(`stat-div-solved`, `${solvedDiv} / ${divQs.length}`);
+      setText(`stat-div-acc`, attemptedDiv.length ? `${Math.round((firstTryDiv / attemptedDiv.length) * 100)}% 1st-try` : `-- accuracy`);
+      setBarWidth(`bar-div`, (solvedDiv / divQs.length) * 100);
+
+      setText(`stat-streak`, `${appState.streak}`);
+      setText(`stat-best-streak`, `Best: ${appState.bestStreak}`);
+      setText(`stat-attempts`, totalAttempts ? `${totalAttempts} of ${totalQ} questions attempted` : `Answer questions to start your streak!`);
+    }
+
+    function renderQuestionMap() {
+      const mapEl = document.getElementById(`question-map`);
+      const countEl = document.getElementById(`visible-count-label`);
+      if (!mapEl) return;
+
+      const list = getFilteredQuestions();
+      filteredIds = list.map(function(q) { return q.id; });
+
+      if (countEl) {
+        countEl.textContent = appState.sprintActive
+          ? `Quiz Sprint: ${list.length} questions`
+          : `Showing ${list.length} question${list.length === 1 ? `` : `s`}`;
+      }
+
+      if (list.length === 0) {
+        mapEl.innerHTML = `<span class="stat-caption">No questions match this filter. Try switching back to "Show All".</span>`;
+        return;
+      }
+
+      mapEl.innerHTML = list.map(function(q) {
+        const res = appState.results[q.id];
+        let cls = `q-pill`;
+        if (res && res.status === `correct`) cls += ` solved`;
+        else if (res && res.status === `incorrect`) cls += ` missed`;
+        if (q.id === appState.currentId) cls += ` current`;
+        return `<button type="button" class="${cls}" onclick="jumpToQuestion('${q.id}')" aria-label="Question ${q.id}">${q.id}</button>`;
+      }).join(``);
+    }
+
+    function renderQuestion() {
+      const list = getFilteredQuestions();
+      const stage = document.getElementById(`question-stage`);
+      if (!stage) return;
+
+      if (list.length === 0) {
+        setText(`q-counter`, `0 of 0`);
+        setText(`q-prompt`, `All filtered questions are complete!`);
+        const exprEl = document.getElementById(`q-expression-wrap`);
+        if (exprEl) exprEl.style.display = `none`;
+        const numPanel = document.getElementById(`numeric-input-panel`);
+        if (numPanel) numPanel.style.display = `none`;
+        const mcPanel = document.getElementById(`mc-input-panel`);
+        if (mcPanel) mcPanel.style.display = `none`;
+        showFeedback(`correct`, `Awesome work!`, `Every question in this filter is mastered. Click "Show All" to review or try a Quiz Sprint!`);
+        return;
+      }
+
+      const q = QUESTIONS.find(function(item) { return item.id === appState.currentId; }) || list[0];
+      appState.currentId = q.id;
+      const pos = list.findIndex(function(item) { return item.id === q.id; }) + 1;
+
+      if (appState.sprintActive) {
+        setText(`sprint-progress-text`, ` — Question ${pos} of ${list.length}`);
+      }
+
+      // Badges
+      const badgesEl = document.getElementById(`q-badges`);
+      if (badgesEl) {
+        let badgesHtml = `<span class="badge ${q.op === `multiplication` ? `badge-mult` : `badge-div`}">${q.op === `multiplication` ? `Multiplication` : `Division`}</span>`;
+        badgesHtml += `<span class="badge badge-skill">${q.category}</span>`;
+        if (q.challenge) {
+          badgesHtml += `<span class="badge badge-challenge">Challenge</span>`;
+        }
+        badgesEl.innerHTML = badgesHtml;
+      }
+
+      setText(`q-counter`, `${q.id} &bull; ${pos} of ${list.length}`);
+      setText(`q-prompt`, q.prompt);
+
+      const exprWrap = document.getElementById(`q-expression-wrap`);
+      if (exprWrap) {
+        exprWrap.style.display = `inline-flex`;
+        exprWrap.textContent = q.expr;
+      }
+
+      // Input Panels
+      const numPanel = document.getElementById(`numeric-input-panel`);
+      const mcPanel = document.getElementById(`mc-input-panel`);
+      const inputEl = document.getElementById(`answer-input`);
+      const prevRes = appState.results[q.id];
+
+      if (q.type === `numeric`) {
+        if (numPanel) numPanel.style.display = `flex`;
+        if (mcPanel) mcPanel.style.display = `none`;
+        setText(`unit-prefix`, q.unitPrefix || ``);
+        setText(`unit-suffix`, q.unitSuffix || ``);
+        if (inputEl) {
+          inputEl.value = prevRes && prevRes.lastAnswer !== undefined ? prevRes.lastAnswer : ``;
+        }
+      } else {
+        if (numPanel) numPanel.style.display = `none`;
+        if (mcPanel) {
+          mcPanel.style.display = `grid`;
+          const letters = [`A`, `B`, `C`, `D`];
+          mcPanel.innerHTML = q.choices.map(function(choice, idx) {
+            let cls = `mc-option`;
+            if (prevRes && prevRes.status === `correct` && idx === q.correctChoice) {
+              cls += ` correct`;
+            } else if (selectedMcIndex === idx) {
+              cls += ` selected`;
+            }
+            return `<button type="button" class="${cls}" onclick="selectMcChoice(${idx})"><span class="mc-letter">${letters[idx]}</span><span>${choice}</span></button>`;
+          }).join(``);
+        }
+      }
+
+      // Feedback restoration or clear
+      if (prevRes && prevRes.status === `correct`) {
+        showFeedback(`correct`, `Mastered! Great job.`, q.solution);
+        appState.showScaffold = true;
+      } else {
+        hideFeedback();
+      }
+
+      renderVisualHelper(q);
+    }
+
+    function renderVisualHelper(q) {
+      setText(`front-end-text`, q.frontEnd);
+      setText(`model-heading`, q.op === `multiplication` ? `Area / Partial-Products Breakdown` : `Equal-Groups Sharing Breakdown`);
+
+      const areaEl = document.getElementById(`visual-model-area`);
+      const toggleBtn = document.getElementById(`toggle-model-btn`);
+
+      if (areaEl) {
+        if (appState.showScaffold) {
+          areaEl.innerHTML = q.parts.map(function(p) {
+            return `<div class="area-cell"><span class="part-expr">${p.label}</span><span class="part-val">${p.val}</span></div>`;
+          }).join(``);
+        } else {
+          areaEl.innerHTML = q.parts.map(function(p) {
+            return `<div class="area-cell"><span class="part-expr">${p.label}</span><span class="part-val">?</span></div>`;
+          }).join(``);
+        }
+      }
+
+      if (toggleBtn) {
+        toggleBtn.textContent = appState.showScaffold ? `Hide Model Values` : `Reveal Model Breakdown`;
+      }
+
+      // Sync scratchpad defaults for this question
+      const estA = document.getElementById(`est-a`);
+      const estB = document.getElementById(`est-b`);
+      const estOp = document.getElementById(`est-op-display`);
+      if (estA && estB && estOp && q.estDefaults) {
+        estA.value = q.estDefaults[0];
+        estB.value = q.estDefaults[1];
+        estOp.textContent = q.estDefaults[2];
+        updateScratchpad();
+      }
+    }
+
+    function toggleVisualScaffold() {
+      appState.showScaffold = !appState.showScaffold;
+      const q = QUESTIONS.find(function(item) { return item.id === appState.currentId; });
+      if (q) renderVisualHelper(q);
+    }
+
+    function updateScratchpad() {
+      const estA = document.getElementById(`est-a`);
+      const estB = document.getElementById(`est-b`);
+      const estOp = document.getElementById(`est-op-display`);
+      const resEl = document.getElementById(`est-result`);
+      if (!estA || !estB || !estOp || !resEl) return;
+
+      const a = parseFloat(estA.value);
+      const b = parseFloat(estB.value);
+      if (isNaN(a) || isNaN(b)) {
+        resEl.textContent = `Enter numbers to estimate`;
+        return;
+      }
+      const op = estOp.textContent.trim();
+      if (op === `÷`) {
+        if (b === 0) {
+          resEl.textContent = `Cannot divide by 0`;
+          return;
+        }
+        const val = Math.round((a / b) * 100) / 100;
+        resEl.textContent = `Estimate: ${val}`;
+      } else {
+        const val = Math.round((a * b) * 1000) / 1000;
+        resEl.textContent = `Estimate: ${val}`;
+      }
+    }
+
+    // --- Answer Checking ---
+    function selectMcChoice(idx) {
+      selectedMcIndex = idx;
+      const q = QUESTIONS.find(function(item) { return item.id === appState.currentId; });
+      if (!q) return;
+      checkMcAnswer(q, idx);
+    }
+
+    function submitAnswer(event) {
+      if (event) event.preventDefault();
+      const q = QUESTIONS.find(function(item) { return item.id === appState.currentId; });
+      if (!q || q.type !== `numeric`) return;
+
+      const inputEl = document.getElementById(`answer-input`);
+      if (!inputEl) return;
+      const raw = inputEl.value.trim().replace(/[$,\s]/g, ``);
+      if (!raw) {
+        showFeedback(`incorrect`, `Enter an answer first`, `Type a decimal or whole number in the box above, then click Check Answer.`);
+        return;
+      }
+      const val = Number(raw);
+      if (isNaN(val)) {
+        showFeedback(`incorrect`, `Not a valid number`, `Use digits and one decimal point only (for example: 14.04).`);
+        return;
+      }
+
+      const isCorrect = Math.abs(val - q.answer) <= q.tolerance;
+      recordAttempt(q, isCorrect, inputEl.value.trim());
+
+      if (isCorrect) {
+        appState.showScaffold = true;
+        renderVisualHelper(q);
+        showFeedback(`correct`, `Correct!`, q.solution);
+      } else {
+        let coaching = `Check your front-end estimate: ${q.frontEnd}`;
+        if (val > q.answer * 5 || val < q.answer / 5) {
+          coaching = `Watch your decimal point placement! ${q.frontEnd}`;
+        }
+        showFeedback(`incorrect`, `Not quite — try again!`, coaching);
+      }
+
+      renderStats();
+      renderQuestionMap();
+      saveAppState();
+    }
+
+    function checkMcAnswer(q, idx) {
+      const isCorrect = idx === q.correctChoice;
+      recordAttempt(q, isCorrect, q.choices[idx]);
+
+      const mcPanel = document.getElementById(`mc-input-panel`);
+      if (mcPanel) {
+        const btns = mcPanel.querySelectorAll(`.mc-option`);
+        btns.forEach(function(btn, bIdx) {
+          btn.classList.remove(`selected`, `correct`, `wrong`);
+          if (bIdx === idx) {
+            btn.classList.add(isCorrect ? `correct` : `wrong`);
+          }
+        });
+      }
+
+      if (isCorrect) {
+        appState.showScaffold = true;
+        renderVisualHelper(q);
+        showFeedback(`correct`, `Spot on!`, q.solution);
+      } else {
+        showFeedback(`incorrect`, `Look closely at the estimate`, `Front-end check: ${q.frontEnd}`);
+      }
+
+      renderStats();
+      renderQuestionMap();
+      saveAppState();
+    }
+
+    function recordAttempt(q, isCorrect, rawAnswer) {
+      const existing = appState.results[q.id];
+      if (!existing) {
+        appState.results[q.id] = {
+          status: isCorrect ? `correct` : `incorrect`,
+          attempts: 1,
+          firstTryCorrect: isCorrect,
+          lastAnswer: rawAnswer
+        };
+      } else {
+        existing.attempts += 1;
+        existing.lastAnswer = rawAnswer;
+        if (isCorrect) existing.status = `correct`;
+      }
+
+      if (isCorrect) {
+        appState.streak += 1;
+        if (appState.streak > appState.bestStreak) {
+          appState.bestStreak = appState.streak;
+        }
+      } else {
+        appState.streak = 0;
+      }
+    }
+
+    function showHint() {
+      const q = QUESTIONS.find(function(item) { return item.id === appState.currentId; });
+      if (!q) return;
+      showFeedback(`hint`, `Strategy Hint`, `${q.hint} (Estimate: ${q.frontEnd})`);
+    }
+
+    function revealSolution() {
+      const q = QUESTIONS.find(function(item) { return item.id === appState.currentId; });
+      if (!q) return;
+      appState.showScaffold = true;
+      renderVisualHelper(q);
+      const ansText = q.type === `mc` ? q.choices[q.correctChoice] : `${q.unitPrefix || ``}${q.answer}${q.unitSuffix ? ` ` + q.unitSuffix : ``}`;
+      showFeedback(`hint`, `Step-by-Step Solution: ${ansText}`, q.solution);
+    }
+
+    function showFeedback(kind, title, body) {
+      const box = document.getElementById(`feedback-box`);
+      const titleEl = document.getElementById(`feedback-title`);
+      const bodyEl = document.getElementById(`feedback-body`);
+      if (!box || !titleEl || !bodyEl) return;
+      box.className = `feedback-box visible ${kind}`;
+      titleEl.textContent = title;
+      bodyEl.textContent = body;
+    }
+
+    function hideFeedback() {
+      const box = document.getElementById(`feedback-box`);
+      if (box) box.className = `feedback-box`;
+    }
+
+    // --- Reset (Inline 2-Step Confirmation) ---
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to confirm reset`;
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reset Progress`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset Progress`;
+      appState.results = {};
+      appState.streak = 0;
+      appState.bestStreak = 0;
+      appState.showScaffold = false;
+      selectedMcIndex = null;
+      renderAll();
+      saveAppState();
+      showToast(`Progress reset`);
+    }
+
+    // --- Offline Download & Progress Export ---
+    function downloadOfflineApp() {
+      const clone = document.documentElement.cloneNode(true);
+      const toast = clone.querySelector(`#status-toast`);
+      if (toast) {
+        toast.textContent = ``;
+        toast.classList.remove(`visible`);
+      }
+      const resetBtn = clone.querySelector(`#reset-btn`);
+      if (resetBtn) {
+        resetBtn.removeAttribute(`data-armed`);
+        resetBtn.textContent = `Reset Progress`;
+      }
+      const htmlString = `<!DOCTYPE html>\n` + clone.outerHTML;
+
+      try {
+        const blob = new Blob([htmlString], { type: `text/html;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement(`a`);
+        link.href = url;
+        link.download = `grade6-decimal-practice.html`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+        showToast(`Offline HTML downloaded!`);
+      } catch (err) {
+        if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+          window.notebookAppApi.triggerFileDownload({
+            content: htmlString,
+            contentType: `text/plain`,
+            encoding: `UTF-8`,
+            filename: `grade6-decimal-practice.html`
+          });
+          showToast(`Offline file exported!`);
+        }
+      }
+    }
+
+    function exportProgressReport() {
+      const lines = [
+        `Grade 6 Decimal Multiplication & Division — Practice Report`,
+        `=============================================================`,
+        `Best Streak: ${appState.bestStreak}`,
+        ``
+      ];
+      let solvedCount = 0;
+      QUESTIONS.forEach(function(q) {
+        const r = appState.results[q.id];
+        if (r && r.status === `correct`) solvedCount += 1;
+        const status = r ? (r.status === `correct` ? `MASTERED (${r.attempts} try)` : `NEEDS REVIEW (${r.attempts} tries)`) : `NOT ATTEMPTED`;
+        lines.push(`${q.id} [${q.op.toUpperCase()} - ${q.category}] ${q.expr} -> ${status}`);
+      });
+      lines.splice(2, 0, `Total Mastered: ${solvedCount} / ${QUESTIONS.length}`);
+      const reportContent = lines.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: reportContent,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `grade6-decimal-report.txt`
+        });
+        showToast(`Report exported!`);
+        return;
+      }
+
+      const blob = new Blob([reportContent], { type: `text/plain;charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement(`a`);
+      link.href = url;
+      link.download = `grade6-decimal-report.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      showToast(`Report downloaded!`);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById(`status-toast`);
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add(`visible`);
+      setTimeout(function() {
+        toast.classList.remove(`visible`);
+      }, 3000);
+    }
+
+    // --- DOM Helpers ---
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = text;
+    }
+
+    function setBarWidth(id, pct) {
+      const el = document.getElementById(id);
+      if (el) el.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    }
+
+    // --- Initialization ---
+    async function initApp() {
+      await loadSavedState();
+
+      document.querySelectorAll(`.seg-btn`).forEach(function(btn) {
+        btn.classList.toggle(`active`, btn.dataset.topic === appState.topic);
+      });
+      document.querySelectorAll(`.chip[data-filter]`).forEach(function(btn) {
+        btn.classList.toggle(`active`, btn.dataset.filter === appState.statusFilter);
+      });
+
+      syncFilteredSelection();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
