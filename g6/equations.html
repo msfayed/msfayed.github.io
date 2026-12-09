@@ -1,0 +1,3273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="sticker">
+  <title>Grade 6 Algebra &amp; Balance Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Sticker style) */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+
+      /* Ink */
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+
+      /* Rules */
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+
+      /* Accents */
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --on-primary-container: #2e1a28;
+      --secondary: #7c52aa;
+      --on-secondary: #ffffff;
+      --tertiary: #0096cc;
+      --error: #c53030;
+      --error-bg: #fee2e2;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #c2207f;
+      --data-2: #7c52aa;
+      --data-3: #0096cc;
+      --data-4: #d96a00;
+      --data-context: #c8b8d0;
+
+      /* Fonts */
+      --font-headline: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-label: 'DM Sans', system-ui, -apple-system, sans-serif;
+
+      /* Shape */
+      --rounded: 1rem;
+      --rounded-lg: 2rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-pink: 0 4px 16px rgb(224 64 160 / 0.2);
+      --shadow-pink-deep: 0 10px 28px rgb(224 64 160 / 0.32);
+      --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.2);
+      --shadow-grape-deep: 0 10px 26px rgb(124 82 170 / 0.3);
+      --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.2);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-4px);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* Shared Semantic & Focus Tokens */
+      --positive: #15803d;
+      --positive-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --focus: var(--primary);
+
+      /* Focused Tool Type Scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero Header */
+    .hero-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .hero-copy {
+      max-width: 65ch;
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border: 2px solid var(--secondary);
+      color: var(--secondary);
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+    }
+
+    .display {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: var(--on-surface);
+    }
+
+    .display em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+    }
+
+    .utility-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 2px solid transparent;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: var(--pop-scale);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: var(--shadow-pink-deep);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      box-shadow: var(--shadow-grape-deep);
+    }
+
+    .btn-outline {
+      background: var(--surface-container-low);
+      color: var(--primary);
+      border-color: var(--outline-variant);
+      box-shadow: var(--shadow-sky);
+    }
+
+    .btn-quiet {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+
+    .btn-danger {
+      background: var(--error-bg);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .status-toast {
+      display: none;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      font-weight: 600;
+    }
+    .status-toast.visible {
+      display: inline-flex;
+    }
+
+    /* Scorecard Grid */
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-lg);
+    }
+
+    .score-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--shadow-pink);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .score-card:nth-child(3n+2) { box-shadow: var(--shadow-sky); }
+    .score-card:nth-child(3n+3) { box-shadow: var(--shadow-grape); }
+
+    .score-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .score-figure {
+      font-weight: 900;
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+
+    .score-figure.accent {
+      color: var(--primary);
+    }
+
+    .score-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      overflow: hidden;
+      margin-top: var(--space-xs);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary);
+      width: 0%;
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    .progress-fill.pink { background: var(--primary); }
+    .progress-fill.grape { background: var(--secondary); }
+
+    /* Topic Segmented Switcher */
+    .topic-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      padding: var(--space-xs);
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      box-shadow: var(--shadow-grape);
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border: none;
+      border-radius: var(--rounded-full);
+      background: transparent;
+      color: var(--on-surface);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-in-out),
+                  color var(--dur-short) var(--ease-in-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      transform: var(--pop-scale);
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    /* Interactive Sandbox Lab Drawer/Card */
+    .lab-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-sky);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .lab-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+    }
+
+    .lab-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .lab-body.hidden {
+      display: none;
+    }
+
+    .lab-controls {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .input-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .pill-input, .pill-select {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .pill-select {
+      padding-right: var(--space-xl);
+    }
+
+    .pill-input:focus, .pill-select:focus {
+      border-color: var(--primary);
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 84px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    input[type="range"] {
+      accent-color: var(--primary);
+      width: 100%;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .lab-visual {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-grape);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .balance-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      justify-self: start;
+    }
+
+    .balance-status-pill.balanced {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    .balance-status-pill.tilted {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .op-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .chip:hover {
+      transform: var(--pop-scale);
+      border-color: var(--primary);
+    }
+
+    .chip.active-chip {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Practice Workspace Layout */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .question-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .q-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .q-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .q-counter {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .q-prompt {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+
+    .visual-stage {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: grid;
+      place-items: center;
+      min-height: 180px;
+    }
+
+    .visual-stage.is-empty {
+      display: none;
+    }
+
+    /* Data Table inside visual stage or lab */
+    .math-table {
+      width: 100%;
+      max-width: 560px;
+      border-collapse: collapse;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      box-shadow: var(--shadow-sky);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .math-table th {
+      background: var(--surface-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      text-align: center;
+    }
+
+    .math-table td {
+      padding: var(--space-sm) var(--space-md);
+      text-align: center;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .math-table tr:nth-child(even) td {
+      background: var(--surface-container);
+    }
+
+    .math-table td.mystery-cell {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 900;
+    }
+
+    .math-table td.error-cell {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    /* Answer Choices */
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .choice-btn {
+      min-height: 54px;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 700;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      transform: var(--pop-scale);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .choice-letter {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.875rem;
+    }
+
+    .choice-btn.selected {
+      border-color: var(--primary);
+      background: var(--surface-container);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .choice-btn.selected .choice-letter {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .choice-btn.correct {
+      border-color: var(--positive);
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    .choice-btn.correct .choice-letter {
+      background: var(--positive);
+      color: var(--on-primary);
+    }
+
+    .choice-btn.incorrect {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .choice-btn.incorrect .choice-letter {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    /* Direct Input Row */
+    .input-answer-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .input-field-wrap {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Hint & Feedback Banners */
+    .hint-box {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      font-weight: 600;
+      display: none;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+
+    .hint-box.visible {
+      display: flex;
+    }
+
+    .feedback-box {
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: none;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+
+    .feedback-box.visible {
+      display: flex;
+    }
+
+    .feedback-box.correct {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    .feedback-box.incorrect {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .feedback-text {
+      margin: 0;
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+    }
+
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Sidebar Question Navigator */
+    .sidebar-panel {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .nav-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-grape);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .nav-card-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 800;
+      color: var(--on-surface);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .filter-pill {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      border-color: var(--secondary);
+    }
+
+    .q-map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .q-dot {
+      min-height: 44px;
+      min-width: 44px;
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .q-dot:hover {
+      transform: var(--pop-scale);
+    }
+
+    .q-dot.is-current {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink);
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .q-dot.is-correct:not(.is-current) {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    .q-dot.is-incorrect:not(.is-current) {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .skill-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .skill-item {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .skill-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Offline & Curriculum Footer Note */
+    .source-footer {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-sky);
+      padding: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    .equation-pill {
+      display: inline-block;
+      background: var(--surface-container-low);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      box-shadow: var(--shadow-pink);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    svg.math-svg {
+      width: 100%;
+      max-width: 480px;
+      height: auto;
+      display: block;
+    }
+
+    /* Container Query inside lab & visual cards */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 520px) {
+      .input-answer-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .workspace-grid,
+      .lab-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .hero-panel,
+      .question-card {
+        padding: var(--space-lg);
+      }
+      .input-answer-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Hero & Scorecard -->
+    <header class="hero-panel">
+      <div class="hero-top">
+        <div class="hero-copy">
+          <div class="kicker-row">
+            <span class="badge">Grade 6 Mathematics</span>
+            <span class="tag">PR01–PR04 &amp; M03</span>
+            <span class="tag">Works 100% Offline</span>
+          </div>
+          <h1 class="display">Grade 6 Algebra &amp; <em>Balance</em> Studio</h1>
+          <p class="hero-subtitle">
+            Practice describing patterns and formulas with letter variables, then master pan-balance models and the preservation of equality across all four operations.
+          </p>
+        </div>
+
+        <div class="utility-actions">
+          <button type="button" class="btn btn-primary" id="btn-download-html" onclick="downloadOfflineHtml()">
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span>Download Offline App (.html)</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-export-report" onclick="exportProgressReport()">
+            <i data-lucide="file-text" aria-hidden="true"></i>
+            <span>Export Score &amp; Key (.txt)</span>
+          </button>
+          <button type="button" class="btn btn-quiet" id="btn-reset-all" onclick="handleResetAll(this)">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            <span>Reset Progress</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="utility-toast" class="status-toast" role="status" aria-live="polite"></div>
+
+      <div class="score-grid">
+        <div class="score-card">
+          <span class="score-label">Overall Score</span>
+          <span class="score-figure accent" id="stat-total-score">0 / 44</span>
+          <span class="score-caption" id="stat-total-pct">0% accuracy across 44 questions</span>
+          <div class="progress-track"><div class="progress-fill pink" id="bar-total"></div></div>
+        </div>
+        <div class="score-card">
+          <span class="score-label">Topic 1: Letters &amp; Rules</span>
+          <span class="score-figure" id="stat-t1-score">0 / 22</span>
+          <span class="score-caption" id="stat-t1-caption">Variables, tables &amp; formulas</span>
+          <div class="progress-track"><div class="progress-fill" id="bar-t1"></div></div>
+        </div>
+        <div class="score-card">
+          <span class="score-label">Topic 2: Pan Balance</span>
+          <span class="score-figure" id="stat-t2-score">0 / 22</span>
+          <span class="score-caption" id="stat-t2-caption">Preserving equality</span>
+          <div class="progress-track"><div class="progress-fill grape" id="bar-t2"></div></div>
+        </div>
+        <div class="score-card">
+          <span class="score-label">Answer Streak</span>
+          <span class="score-figure" id="stat-streak">0</span>
+          <span class="score-caption" id="stat-best-streak">Best streak: 0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Topic Selector -->
+    <section class="topic-bar" aria-label="Topic selection">
+      <div class="segmented" role="tablist" aria-label="Practice Topics">
+        <button type="button" role="tab" class="seg-btn active" id="tab-topic-1" aria-selected="true" onclick="switchTopic(1)">
+          <span>1. Letters, Tables &amp; Formulas (22)</span>
+        </button>
+        <button type="button" role="tab" class="seg-btn" id="tab-topic-2" aria-selected="false" onclick="switchTopic(2)">
+          <span>2. Balancing Equations &amp; Equality (22)</span>
+        </button>
+      </div>
+
+      <button type="button" class="btn btn-outline" id="btn-toggle-lab" onclick="toggleInteractiveLab()">
+        <i data-lucide="flask-conical" aria-hidden="true"></i>
+        <span id="lab-toggle-text">Open Interactive Sandbox Lab</span>
+      </button>
+    </section>
+
+    <!-- Interactive Sandbox Lab (switches per topic) -->
+    <section class="lab-card" id="interactive-lab-card" aria-label="Interactive Explorer Lab">
+      <div class="lab-header">
+        <div>
+          <span class="badge" id="lab-badge">Hands-On Explorer</span>
+          <h2 class="lab-title" id="lab-heading">Pattern &amp; Formula Explorer</h2>
+        </div>
+        <span class="equation-pill" id="lab-formula-pill">Rule: 2n + 1</span>
+      </div>
+
+      <div class="lab-body hidden" id="lab-body-topic-1">
+        <div class="lab-controls">
+          <div class="control-group">
+            <label class="input-label" for="lab1-rule-select">Choose a Relationship or Formula</label>
+            <select class="pill-select" id="lab1-rule-select" onchange="updateLab1()">
+              <option value="2n+1">Joined Triangles: T = 2n + 1</option>
+              <option value="3n">Triple Pattern: y = 3n</option>
+              <option value="4s">Square Perimeter: P = 4s</option>
+              <option value="rect">Rectangle Area: A = l &times; w</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label class="input-label" for="lab1-n-number">Variable Value (<span id="lab1-var-name">n</span>)</label>
+            <div class="slider-row">
+              <input type="range" id="lab1-n-slider" min="1" max="10" value="4" oninput="syncLab1NFromSlider(this.value)">
+              <input type="number" class="pill-input" id="lab1-n-number" min="1" max="10" value="4" oninput="syncLab1NFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="control-group" id="lab1-w-group" style="display:none;">
+            <label class="input-label" for="lab1-w-number">Rectangle Width (w)</label>
+            <div class="slider-row">
+              <input type="range" id="lab1-w-slider" min="1" max="8" value="3" oninput="syncLab1WFromSlider(this.value)">
+              <input type="number" class="pill-input" id="lab1-w-number" min="1" max="8" value="3" oninput="syncLab1WFromNumber(this.value)">
+            </div>
+          </div>
+
+          <p class="hero-subtitle" id="lab1-explanation" style="margin:0;">
+            Notice how each letter stands for a changing number while the rule stays constant!
+          </p>
+        </div>
+
+        <div class="lab-visual" id="lab1-visual-output"></div>
+      </div>
+
+      <div class="lab-body hidden" id="lab-body-topic-2">
+        <div class="lab-controls">
+          <div class="control-group">
+            <label class="input-label" for="lab2-preset-select">Starting Balanced Equation (Each bag x = 3 cubes)</label>
+            <select class="pill-select" id="lab2-preset-select" onchange="loadLab2Preset(this.value)">
+              <option value="3x=9">3x = 9</option>
+              <option value="2x+4=10">2x + 4 = 10</option>
+              <option value="x+2=5">x + 2 = 5</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <span class="input-label">Apply to Both Sides (Preserves Equality!)</span>
+            <div class="op-btn-row">
+              <button type="button" class="chip" onclick="applyLab2Op('both', 'add', 2)">+ 2 Both</button>
+              <button type="button" class="chip" onclick="applyLab2Op('both', 'sub', 2)">&minus; 2 Both</button>
+              <button type="button" class="chip" onclick="applyLab2Op('both', 'mul', 2)">&times; 2 Both</button>
+              <button type="button" class="chip" onclick="applyLab2Op('both', 'div', 2)">&divide; 2 Both</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="input-label">Test an Imbalance (Left Side Only)</span>
+            <div class="op-btn-row">
+              <button type="button" class="chip" onclick="applyLab2Op('left', 'add', 2)">+ 2 Left Only</button>
+              <button type="button" class="chip" onclick="applyLab2Op('left', 'sub', 1)">&minus; 1 Left Only</button>
+              <button type="button" class="chip" onclick="resetLab2()">Reset Scale</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-visual">
+          <div id="lab2-status-pill" class="balance-status-pill balanced">Balanced: Equality Preserved!</div>
+          <div id="lab2-svg-wrap"></div>
+          <div class="equation-pill" id="lab2-eq-readout">3x = 9</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Question & Navigator Workspace -->
+    <section class="workspace-grid" aria-label="Practice Questions">
+      <article class="question-card card-wrapper" id="question-card">
+        <div class="q-meta-row">
+          <div class="q-tags">
+            <span class="badge" id="q-skill-badge">Tables of Values</span>
+            <span class="tag" id="q-outcome-tag">PR01</span>
+            <span class="tag" id="q-level-tag">Core</span>
+          </div>
+          <span class="q-counter" id="q-counter">Question 1 of 22</span>
+        </div>
+
+        <h2 class="q-prompt" id="q-prompt">Loading question…</h2>
+
+        <div class="visual-stage" id="q-visual-stage"></div>
+
+        <!-- Multiple Choice Container -->
+        <div class="choices-grid" id="q-choices-container" role="radiogroup" aria-label="Answer choices"></div>
+
+        <!-- Direct Input Container -->
+        <div class="input-answer-row" id="q-input-container" style="display:none;">
+          <div class="input-field-wrap">
+            <label class="input-label" for="q-text-input" id="q-input-label">Type your answer</label>
+            <input type="text" class="pill-input" id="q-text-input" autocomplete="off" onkeydown="handleInputKeydown(event)">
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-check-input" onclick="checkCurrentAnswer()">
+            <span>Check Answer</span>
+          </button>
+        </div>
+
+        <!-- Hint Box -->
+        <div class="hint-box" id="q-hint-box" role="note">
+          <i data-lucide="lightbulb" aria-hidden="true"></i>
+          <div>
+            <strong>Hint:</strong> <span id="q-hint-text"></span>
+          </div>
+        </div>
+
+        <!-- Immediate Feedback Box -->
+        <div class="feedback-box" id="q-feedback-box" role="status" aria-live="polite">
+          <div id="q-feedback-icon"></div>
+          <div>
+            <p class="feedback-title" id="q-feedback-title"></p>
+            <p class="feedback-text" id="q-feedback-text"></p>
+          </div>
+        </div>
+
+        <!-- Navigation Controls -->
+        <div class="nav-row">
+          <div class="nav-group">
+            <button type="button" class="btn btn-quiet" id="btn-prev" onclick="navigateQuestion(-1)">
+              <i data-lucide="arrow-left" aria-hidden="true"></i>
+              <span>Previous</span>
+            </button>
+            <button type="button" class="btn btn-outline" id="btn-hint" onclick="showHint()">
+              <i data-lucide="lightbulb" aria-hidden="true"></i>
+              <span>Show Hint</span>
+            </button>
+          </div>
+          <div class="nav-group">
+            <button type="button" class="btn btn-secondary" id="btn-retry" onclick="retryCurrentQuestion()" style="display:none;">
+              <span>Try Again</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-next" onclick="navigateQuestion(1)">
+              <span>Next Question</span>
+              <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Right Sidebar: Navigator & Skill Breakdown -->
+      <aside class="sidebar-panel" aria-label="Question navigator and progress">
+        <div class="nav-card">
+          <h3 class="nav-card-title" id="nav-card-title">Topic 1 Questions (1–22)</h3>
+          <div class="filter-pills" role="group" aria-label="Filter questions">
+            <button type="button" class="filter-pill active" id="filter-all" onclick="setFilter('all')">All</button>
+            <button type="button" class="filter-pill" id="filter-unanswered" onclick="setFilter('unanswered')">Todo</button>
+            <button type="button" class="filter-pill" id="filter-correct" onclick="setFilter('correct')">Correct</button>
+            <button type="button" class="filter-pill" id="filter-incorrect" onclick="setFilter('incorrect')">Review</button>
+          </div>
+          <div class="q-map-grid" id="q-map-grid"></div>
+        </div>
+
+        <div class="nav-card">
+          <h3 class="nav-card-title">Sub-Skill Mastery</h3>
+          <div class="skill-list" id="skill-breakdown-list"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Grounding Source Footer -->
+    <footer class="source-footer">
+      <div>
+        <strong>Curriculum Grounding:</strong> Aligned with the Nova Scotia <em>Mathematics 6 Guide</em> — Outcomes PR01, PR02, PR03, PR04, and M03 (Tables of Values, Algebraic Pattern Rules, Formulas, and Preservation of Equality).
+      </div>
+      <div>
+        <strong>Offline Mode:</strong> All 44 questions, interactive diagrams, and immediate explanations run locally in this single HTML file.
+      </div>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       CURRICULUM QUESTION BANK (44 Questions: 22 Topic 1 + 22 Topic 2)
+       All strings use backtick template literals for safe apostrophe handling.
+       ========================================================================= */
+
+    const TOPIC_1_QUESTIONS = [
+      {
+        id: `t1_q1`,
+        skill: `Tables & Patterns`,
+        outcome: `PR01.01`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `Enter the missing number of Xs for Term 5`,
+        prompt: `Look at the table of values for this growing pattern. How many Xs will be in Term 5?`,
+        visual: {
+          type: `table`,
+          headers: [`Term # (n)`, `Number of Xs`],
+          rows: [
+            [`1`, `3`],
+            [`2`, `6`],
+            [`3`, `9`],
+            [`4`, `12`],
+            [`5`, `?`]
+          ],
+          highlightRow: 4
+        },
+        accepted: [`15`],
+        hint: `Look at how the Number of Xs changes each step: 3, 6, 9, 12… or multiply the Term # by 3.`,
+        explanation: `Each term increases by 3 Xs (3 × n). For Term 5, 3 × 5 = 15 Xs.`
+      },
+      {
+        id: `t1_q2`,
+        skill: `Tables & Patterns`,
+        outcome: `PR01.04`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `Using the same pattern rule (3n), how many Xs are needed for Term 20?`,
+        visual: {
+          type: `table`,
+          headers: [`Term # (n)`, `1`, `2`, `3`, `4`, `…`, `20`],
+          rows: [
+            [`Number of Xs`, `3`, `6`, `9`, `12`, `…`, `?`]
+          ],
+          horizontal: true,
+          highlightCol: 6
+        },
+        choices: [`60`, `23`, `32`, `40`],
+        correctIndex: 0,
+        hint: `Substitute n = 20 into the expression 3n (which means 3 × n).`,
+        explanation: `The functional rule is 3 × n. When n = 20, 3 × 20 = 60.`
+      },
+      {
+        id: `t1_q3`,
+        skill: `Expressions & Variables`,
+        outcome: `PR03.05`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `How do we write "3 times a number n" using standard algebraic notation without a multiplication sign?`,
+        visual: null,
+        choices: [`3n`, `n3`, `3 + n`, `30n`],
+        correctIndex: 0,
+        hint: `Place the number directly in front of the letter variable — no × sign needed.`,
+        explanation: `When a number multiplies a letter variable, we write the number right before the letter: 3n.`
+      },
+      {
+        id: `t1_q4`,
+        skill: `Expressions & Variables`,
+        outcome: `PR03.05`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `Calculate the value of 4d when d = 5`,
+        prompt: `If the variable d = 5, what does the expression 4d equal?`,
+        visual: null,
+        accepted: [`20`],
+        hint: `Remember: 4d does NOT mean forty-something! It means 4 × d.`,
+        explanation: `4d means 4 × d (not the digit 4 followed by 5). Substituting d = 5 gives 4 × 5 = 20.`
+      },
+      {
+        id: `t1_q5`,
+        skill: `Tables & Patterns`,
+        outcome: `PR01.06`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `Find the missing Term value`,
+        prompt: `Find the missing value in this table of values.`,
+        visual: {
+          type: `table`,
+          headers: [`Term number`, `1`, `2`, `3`, `4`],
+          rows: [
+            [`Term value`, `4`, `8`, `?`, `16`]
+          ],
+          horizontal: true,
+          highlightCol: 3
+        },
+        accepted: [`12`],
+        hint: `Compare each term number to its value: 1 → 4, 2 → 8, 4 → 16. Each value is 4 times the term number.`,
+        explanation: `The rule is 4 × term number (4n). For term 3, 4 × 3 = 12.`
+      },
+      {
+        id: `t1_q6`,
+        skill: `Expressions & Variables`,
+        outcome: `PR03.04`,
+        level: `Challenge`,
+        type: `mc`,
+        prompt: `Which algebraic expression describes the relationship between n and the output in this table?`,
+        visual: {
+          type: `table`,
+          headers: [`Term # (n)`, `Output`],
+          rows: [
+            [`1`, `5`],
+            [`2`, `7`],
+            [`3`, `9`],
+            [`4`, `11`]
+          ]
+        },
+        choices: [`2n + 3`, `n + 4`, `3n + 2`, `5n`],
+        correctIndex: 0,
+        hint: `Notice the output increases by 2 each time (+2), so start with 2n. What must you add to 2(1) to get 5?`,
+        explanation: `Because the output jumps by +2 per term, the multiplier is 2n. Testing n = 1: 2(1) + 3 = 5, and for n = 4: 2(4) + 3 = 11. So the rule is 2n + 3.`
+      },
+      {
+        id: `t1_q7`,
+        skill: `Tables & Patterns`,
+        outcome: `PR01.07`,
+        level: `Challenge`,
+        type: `mc`,
+        prompt: `This table of values uses the rule 2n + 1, but one output value has an error. Which row is wrong?`,
+        visual: {
+          type: `table`,
+          headers: [`Term # (n)`, `Table Output`],
+          rows: [
+            [`1`, `3`],
+            [`2`, `5`],
+            [`3`, `8`],
+            [`4`, `9`]
+          ]
+        },
+        choices: [
+          `Term 3 (8 should be 7)`,
+          `Term 1 (3 should be 2)`,
+          `Term 2 (5 should be 6)`,
+          `Term 4 (9 should be 10)`
+        ],
+        correctIndex: 0,
+        hint: `Test 2n + 1 for n = 1, 2, 3, and 4.`,
+        explanation: `For n = 3, 2(3) + 1 = 6 + 1 = 7, not 8.`
+      },
+      {
+        id: `t1_q8`,
+        skill: `Expressions & Variables`,
+        outcome: `PR03.05`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `Write the algebraic expression (example: 3x)`,
+        prompt: `Let a represent the number of apples in one basket. Write a short algebraic expression for "4 times the number of apples."`,
+        visual: null,
+        accepted: [`4a`, `4*a`, `4×a`],
+        hint: `Write the multiplier 4 right beside the letter a with no spaces or × sign.`,
+        explanation: `"4 times a" is written concisely as 4a.`
+      },
+      {
+        id: `t1_q9`,
+        skill: `Expressions & Variables`,
+        outcome: `PR03.05`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `A box holds b granola bars. Maya has 2 full boxes plus 5 extra granola bars. Which expression shows her total number of bars?`,
+        visual: null,
+        choices: [`2b + 5`, `7b`, `5b + 2`, `2 + b`],
+        correctIndex: 0,
+        hint: `2 boxes of b bars means 2b, then add 5 extra single bars.`,
+        explanation: `Two boxes of b bars is 2b, and 5 extra bars adds + 5, giving 2b + 5.`
+      },
+      {
+        id: `t1_q10`,
+        skill: `Tables & Patterns`,
+        outcome: `PR01.09`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `Enter the number of toothpicks for 4 joined triangles`,
+        prompt: `Each figure adds one more joined triangle. How many toothpicks are needed for Figure 4 (4 joined triangles)?`,
+        visual: {
+          type: `trianglesPattern`,
+          steps: [1, 2, 3]
+        },
+        accepted: [`9`],
+        hint: `Figure 1 uses 3 toothpicks, Figure 2 uses 5, Figure 3 uses 7. Each new triangle adds 2 more toothpicks.`,
+        explanation: `Counting up by 2 each figure: 3, 5, 7, 9. Figure 4 uses 9 toothpicks.`
+      },
+      {
+        id: `t1_q11`,
+        skill: `Expressions & Variables`,
+        outcome: `PR03.05`,
+        level: `Challenge`,
+        type: `mc`,
+        prompt: `In the joined-triangles pattern (1 → 3, 2 → 5, 3 → 7, 4 → 9), which expression gives the number of toothpicks for n triangles?`,
+        visual: {
+          type: `table`,
+          headers: [`Triangles (n)`, `1`, `2`, `3`, `4`],
+          rows: [[`Toothpicks`, `3`, `5`, `7`, `9`]],
+          horizontal: true
+        },
+        choices: [`2n + 1`, `3n`, `n + 2`, `2n − 1`],
+        correctIndex: 0,
+        hint: `The toothpicks grow by +2 each triangle, so try 2n and adjust so n = 1 equals 3.`,
+        explanation: `Check 2n + 1: for n = 1 → 2(1) + 1 = 3; for n = 4 → 2(4) + 1 = 9.`
+      },
+      {
+        id: `t1_q12`,
+        skill: `Formulas & Properties`,
+        outcome: `PR03.01`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `A square has 4 equal sides, each of length s. Which formula finds the perimeter P of any square?`,
+        visual: {
+          type: `polygon`,
+          shape: `square`,
+          labels: [`s`, `s`, `s`, `s`]
+        },
+        choices: [`P = 4s`, `P = s + 4`, `P = s × s`, `P = 2s`],
+        correctIndex: 0,
+        hint: `Perimeter is the total distance around all 4 equal sides: s + s + s + s.`,
+        explanation: `Adding 4 equal sides of length s gives P = s + s + s + s = 4s.`
+      },
+      {
+        id: `t1_q13`,
+        skill: `Formulas & Properties`,
+        outcome: `PR03.01`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `Enter the perimeter P in cm`,
+        prompt: `A regular pentagon has 5 equal sides of length m. Using P = 5m, find the perimeter when m = 7 cm.`,
+        visual: {
+          type: `polygon`,
+          shape: `pentagon`,
+          labels: [`m = 7`]
+        },
+        accepted: [`35`, `35cm`, `35 cm`],
+        hint: `Multiply the 5 equal sides by the side length m = 7.`,
+        explanation: `P = 5m = 5 × 7 = 35 cm.`
+      },
+      {
+        id: `t1_q14`,
+        skill: `Formulas & Properties`,
+        outcome: `PR03.01`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `Which formula gives the perimeter P of any regular hexagon with side length k?`,
+        visual: {
+          type: `polygon`,
+          shape: `hexagon`,
+          labels: [`k`]
+        },
+        choices: [`P = 6k`, `P = k + 6`, `P = 3k`, `P = 8k`],
+        correctIndex: 0,
+        hint: `A regular hexagon has 6 equal sides, each of length k.`,
+        explanation: `Six equal sides of length k gives P = 6k.`
+      },
+      {
+        id: `t1_q15`,
+        skill: `Formulas & Properties`,
+        outcome: `M03.02`,
+        level: `Challenge`,
+        type: `mc`,
+        prompt: `This irregular hexagon has two sides of length a, two sides of length b, and two sides of length c. Which expression matches its perimeter?`,
+        visual: {
+          type: `polygon`,
+          shape: `irregularHex`,
+          labels: [`a`, `b`, `c`, `a`, `b`, `c`]
+        },
+        choices: [`2a + 2b + 2c`, `a + b + c`, `6abc`, `2a + b + c`],
+        correctIndex: 0,
+        hint: `Add all six sides together: a + a + b + b + c + c.`,
+        explanation: `Grouping the matching sides gives Perimeter = 2a + 2b + 2c.`
+      },
+      {
+        id: `t1_q16`,
+        skill: `Formulas & Properties`,
+        outcome: `M03.01`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `Enter the perimeter of the quadrilateral`,
+        prompt: `A quadrilateral has four sides of lengths a = 4, b = 7, c = 5, and d = 8. Using P = a + b + c + d, what is its perimeter?`,
+        visual: {
+          type: `polygon`,
+          shape: `quad`,
+          labels: [`4`, `7`, `5`, `8`]
+        },
+        accepted: [`24`],
+        hint: `Add all four side lengths together: 4 + 7 + 5 + 8.`,
+        explanation: `P = a + b + c + d = 4 + 7 + 5 + 8 = 24.`
+      },
+      {
+        id: `t1_q17`,
+        skill: `Formulas & Properties`,
+        outcome: `PR03.02`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `Which formula finds the area A of any rectangle with length l and width w?`,
+        visual: {
+          type: `polygon`,
+          shape: `rectangle`,
+          labels: [`l`, `w`]
+        },
+        choices: [`A = l × w`, `A = 2l + 2w`, `A = l + w`, `A = l ÷ w`],
+        correctIndex: 0,
+        hint: `Area counts the total squares in rows: multiply the number of rows (w) by squares in each row (l).`,
+        explanation: `The area of any rectangle is length multiplied by width: A = l × w.`
+      },
+      {
+        id: `t1_q18`,
+        skill: `Formulas & Properties`,
+        outcome: `M03.07`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `Enter the area A in square metres`,
+        prompt: `A rectangular garden has length l = 9 m and width w = 6 m. Use A = l × w to calculate its area.`,
+        visual: {
+          type: `polygon`,
+          shape: `rectangle`,
+          labels: [`l = 9 m`, `w = 6 m`]
+        },
+        accepted: [`54`, `54 m2`, `54m2`],
+        hint: `Multiply 9 by 6.`,
+        explanation: `A = l × w = 9 × 6 = 54 square metres.`
+      },
+      {
+        id: `t1_q19`,
+        skill: `Formulas & Properties`,
+        outcome: `M03.07`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `Enter the perimeter P in cm`,
+        prompt: `A rectangle has length l = 8 cm and width w = 5 cm. Using P = 2l + 2w, find its perimeter.`,
+        visual: {
+          type: `polygon`,
+          shape: `rectangle`,
+          labels: [`l = 8 cm`, `w = 5 cm`]
+        },
+        accepted: [`26`, `26cm`, `26 cm`],
+        hint: `Double the length (2 × 8 = 16) and double the width (2 × 5 = 10), then add them.`,
+        explanation: `P = 2(8) + 2(5) = 16 + 10 = 26 cm.`
+      },
+      {
+        id: `t1_q20`,
+        skill: `Formulas & Properties`,
+        outcome: `PR03.03`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `Which equation uses letter variables to show the commutative property of addition?`,
+        visual: null,
+        choices: [`a + b = b + a`, `a + 0 = a`, `a + b = a × b`, `a + a = 2a`],
+        correctIndex: 0,
+        hint: `Commutative means swapping the order of the two addends gives the same sum.`,
+        explanation: `a + b = b + a shows that changing the order of addends never changes the sum.`
+      },
+      {
+        id: `t1_q21`,
+        skill: `Formulas & Properties`,
+        outcome: `PR03.03`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `Why is the equation a × b = b × a true for any numbers a and b?`,
+        visual: null,
+        choices: [
+          `Changing the order of factors does not change the product`,
+          `Multiplication always makes numbers bigger than addition`,
+          `Variables only stand for even numbers`,
+          `You must always put the smaller letter first`
+        ],
+        correctIndex: 0,
+        hint: `Think about a rectangle array: 3 rows of 4 equals 4 rows of 3.`,
+        explanation: `Multiplication is commutative: swapping the order of the factors gives the exact same product (for example, 6 × 9 = 9 × 6 = 54).`
+      },
+      {
+        id: `t1_q22`,
+        skill: `Tables & Patterns`,
+        outcome: `PR02.02`,
+        level: `Challenge`,
+        type: `input`,
+        inputLabel: `Calculate the output when x = 10`,
+        prompt: `Look closely at this table of values. Find the pattern rule, then calculate the output when x = 10.`,
+        visual: {
+          type: `table`,
+          headers: [`Input (x)`, `Output`],
+          rows: [
+            [`1`, `4`],
+            [`2`, `9`],
+            [`3`, `14`],
+            [`4`, `19`],
+            [`10`, `?`]
+          ],
+          highlightRow: 4
+        },
+        accepted: [`49`],
+        hint: `Each step in Output increases by 5 (4, 9, 14, 19…). That means 5x minus something: 5(1) − 1 = 4.`,
+        explanation: `The pattern rule is 5x − 1. When x = 10, 5(10) − 1 = 50 − 1 = 49.`
+      }
+    ];
+
+    const TOPIC_2_QUESTIONS = [
+      {
+        id: `t2_q1`,
+        skill: `Pan Balance Models`,
+        outcome: `PR04`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `On a pan balance, 3 cubes + 5 cubes sit on the left pan and 8 cubes sit on the right pan. What does the equal sign (=) in 3 + 5 = 8 mean?`,
+        visual: {
+          type: `balance`,
+          leftBags: 0,
+          leftCubes: 8,
+          rightBags: 0,
+          rightCubes: 8,
+          leftText: `3 + 5`,
+          rightText: `8`,
+          tilt: 0
+        },
+        choices: [
+          `Both sides have the exact same value and balance`,
+          `The equal sign is a command telling you to add next`,
+          `The left side is always heavier than the right side`,
+          `Only single numbers can go on the right side`
+        ],
+        correctIndex: 0,
+        hint: `Think of a pan balance scale: the = sign shows a relationship of balance between two sides.`,
+        explanation: `The equal sign (=) means equivalence and balance: the quantity on the left has the exact same value as the quantity on the right.`
+      },
+      {
+        id: `t2_q2`,
+        skill: `Pan Balance Models`,
+        outcome: `PR04`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `How many unit cubes equal one bag c?`,
+        prompt: `This balanced scale shows two identical mystery bags labelled c on the left and 6 unit cubes on the right. What value does c represent?`,
+        visual: {
+          type: `balance`,
+          leftBags: 2,
+          bagLabel: `c`,
+          leftCubes: 0,
+          rightBags: 0,
+          rightCubes: 6,
+          tilt: 0
+        },
+        accepted: [`3`],
+        hint: `When the same variable letter (c) appears twice in one equation, each bag must hold the exact same number.`,
+        explanation: `c + c = 6 (or 2c = 6). Dividing 6 equally between 2 identical bags gives c = 3.`
+      },
+      {
+        id: `t2_q3`,
+        skill: `Pan Balance Models`,
+        outcome: `PR04.01`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `Which algebraic equation matches the pan balance model shown below?`,
+        visual: {
+          type: `balance`,
+          leftBags: 3,
+          bagLabel: `n`,
+          leftCubes: 0,
+          rightBags: 0,
+          rightCubes: 9,
+          tilt: 0
+        },
+        choices: [`3n = 9`, `n + 3 = 9`, `3 + n = 9`, `9n = 3`],
+        correctIndex: 0,
+        hint: `Count the 3 identical bags of n on the left pan and the 9 unit cubes on the right pan.`,
+        explanation: `Three mystery bags of n equals 3n, and 9 unit cubes sit on the right, giving 3n = 9.`
+      },
+      {
+        id: `t2_q4`,
+        skill: `Add & Subtract Equality`,
+        outcome: `PR04.01`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `Starting with the balanced equation 3n = 9, you add 2 unit cubes to the left pan. What must you do to the right pan to preserve equality?`,
+        visual: {
+          type: `balance`,
+          leftBags: 3,
+          bagLabel: `n`,
+          leftCubes: 2,
+          rightBags: 0,
+          rightCubes: 9,
+          tilt: -8
+        },
+        choices: [
+          `Add 2 unit cubes to the right pan`,
+          `Remove 2 unit cubes from the right pan`,
+          `Multiply the right pan by 2`,
+          `Leave the right pan unchanged`
+        ],
+        correctIndex: 0,
+        hint: `Right now the left pan is heavier by 2 cubes. How do you make both pans match again?`,
+        explanation: `Any change to one side must be matched with the same change to the other side: adding 2 cubes to the right pan restores the balance.`
+      },
+      {
+        id: `t2_q5`,
+        skill: `Add & Subtract Equality`,
+        outcome: `PR04.01`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `Starting with 3n = 9, you add 2 unit cubes to BOTH sides of the scale. What equivalent equation does the balanced scale now show?`,
+        visual: {
+          type: `balance`,
+          leftBags: 3,
+          bagLabel: `n`,
+          leftCubes: 2,
+          rightBags: 0,
+          rightCubes: 11,
+          tilt: 0
+        },
+        choices: [`3n + 2 = 11`, `5n = 11`, `3n + 2 = 9`, `3n = 11`],
+        correctIndex: 0,
+        hint: `Add 2 to the left expression (3n + 2) and add 2 to the right number (9 + 2).`,
+        explanation: `3n + 2 = 9 + 2 simplifies to 3n + 2 = 11. Both equations are equivalent because n is still 3.`
+      },
+      {
+        id: `t2_q6`,
+        skill: `Add & Subtract Equality`,
+        outcome: `PR04.05`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `Which equation is equivalent to 3b = 12 after adding 5 to both sides?`,
+        visual: null,
+        choices: [`3b + 5 = 17`, `8b = 17`, `3b + 5 = 12`, `3b = 17`],
+        correctIndex: 0,
+        hint: `Add 5 to 3b (3b + 5) and add 5 to 12 (12 + 5 = 17). Do not combine 3b and 5 into 8b!`,
+        explanation: `3b + 5 = 12 + 5 gives 3b + 5 = 17. Note that 3b and 5 cannot become 8b because b is an unknown bag, not a unit cube.`
+      },
+      {
+        id: `t2_q7`,
+        skill: `Add & Subtract Equality`,
+        outcome: `PR04.02`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `How many cubes must be removed from the right pan?`,
+        prompt: `The scale shows 2G + 4 = 10. If you take away 4 unit cubes from the left pan, how many cubes must you take away from the right pan to preserve equality?`,
+        visual: {
+          type: `balance`,
+          leftBags: 2,
+          bagLabel: `G`,
+          leftCubes: 4,
+          rightBags: 0,
+          rightCubes: 10,
+          tilt: 0
+        },
+        accepted: [`4`],
+        hint: `To preserve equality with subtraction, subtract the exact same amount from both sides.`,
+        explanation: `Subtracting 4 from both sides keeps the scale balanced: 2G + 4 − 4 = 10 − 4, leaving 2G = 6.`
+      },
+      {
+        id: `t2_q8`,
+        skill: `Add & Subtract Equality`,
+        outcome: `PR04.02`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `Starting with 2G + 4 = 10, subtract 2 cubes from each side. What equivalent equation do you get?`,
+        visual: {
+          type: `balance`,
+          leftBags: 2,
+          bagLabel: `G`,
+          leftCubes: 4,
+          rightBags: 0,
+          rightCubes: 10,
+          tilt: 0
+        },
+        choices: [`2G + 2 = 8`, `2G + 4 = 8`, `G + 2 = 8`, `2G = 10`],
+        correctIndex: 0,
+        hint: `Subtract 2 from 4 on the left (4 − 2 = 2) and subtract 2 from 10 on the right (10 − 2 = 8).`,
+        explanation: `(2G + 4) − 2 = 10 − 2 gives 2G + 2 = 8.`
+      },
+      {
+        id: `t2_q9`,
+        skill: `Equivalent Equations`,
+        outcome: `PR04.05`,
+        level: `Challenge`,
+        type: `mc`,
+        prompt: `Are the equations 12 = j + 7 and 15 = j + 10 equivalent? Why or why not?`,
+        visual: null,
+        choices: [
+          `Yes — 3 was added to both sides of the equation`,
+          `No — 15 is greater than 12 so they cannot match`,
+          `No — changing 7 to 10 changes the value of j`,
+          `Yes — both sides were multiplied by 3`
+        ],
+        correctIndex: 0,
+        hint: `Compare 12 to 15 (+3) and compare j + 7 to j + 10 (+3).`,
+        explanation: `Adding 3 to both sides of 12 = j + 7 gives 12 + 3 = j + 7 + 3, which is 15 = j + 10. In both equations, j = 5.`
+      },
+      {
+        id: `t2_q10`,
+        skill: `Multiply & Divide Equality`,
+        outcome: `PR04.03`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `Enter the new right side number`,
+        prompt: `A balanced scale shows 2r = 7. If you triple (× 3) the left side to get 3(2r) = 6r, what must the right side equal to preserve equality?`,
+        visual: {
+          type: `balance`,
+          leftBags: 2,
+          bagLabel: `r`,
+          leftCubes: 0,
+          rightBags: 0,
+          rightCubes: 7,
+          tilt: 0
+        },
+        accepted: [`21`],
+        hint: `Multiply the right side (7) by the same factor (3): 3 × 7.`,
+        explanation: `Multiplying both sides by 3 gives 3(2r) = 3(7), so 6r = 21.`
+      },
+      {
+        id: `t2_q11`,
+        skill: `Multiply & Divide Equality`,
+        outcome: `PR04.03`,
+        level: `Challenge`,
+        type: `mc`,
+        prompt: `Look at the balance showing G + 2 = 5. If you multiply BOTH sides by 3, what new balanced equation do you get?`,
+        visual: {
+          type: `balance`,
+          leftBags: 1,
+          bagLabel: `G`,
+          leftCubes: 2,
+          rightBags: 0,
+          rightCubes: 5,
+          tilt: 0
+        },
+        choices: [`3G + 6 = 15`, `3G + 2 = 15`, `G + 6 = 15`, `3G + 6 = 5`],
+        correctIndex: 0,
+        hint: `When tripling the whole left pan (G + 2), you get 3 groups of G AND 3 groups of 2 cubes!`,
+        explanation: `Every item on both pans is multiplied by 3: 3(G + 2) = 3(5) becomes 3G + 6 = 15.`
+      },
+      {
+        id: `t2_q12`,
+        skill: `Equivalent Equations`,
+        outcome: `PR04.03`,
+        level: `Challenge`,
+        type: `mc`,
+        prompt: `Why are 2n + 3 = 7 and 6n + 9 = 14 NOT equivalent equations?`,
+        visual: null,
+        choices: [
+          `The left side was multiplied by 3, while the right side was multiplied by 2`,
+          `You cannot multiply equations that contain addition`,
+          `Both sides were multiplied by 3, so they actually are equivalent`,
+          `The variable n must equal 0`
+        ],
+        correctIndex: 0,
+        hint: `Check the multiplier on each side: 2n + 3 → 6n + 9 is × 3. What happened to 7 → 14?`,
+        explanation: `On the left, (2n + 3) × 3 = 6n + 9. On the right, 7 × 2 = 14. Because different factors were used, equality is NOT preserved.`
+      },
+      {
+        id: `t2_q13`,
+        skill: `Multiply & Divide Equality`,
+        outcome: `PR04.04`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `Enter the value of y`,
+        prompt: `The pan balance shows 4y = 24. Divide both sides by 4 to find how many unit cubes equal one y.`,
+        visual: {
+          type: `balance`,
+          leftBags: 4,
+          bagLabel: `y`,
+          leftCubes: 0,
+          rightBags: 0,
+          rightCubes: 24,
+          leftText: `4y`,
+          rightText: `24`,
+          tilt: 0
+        },
+        accepted: [`6`],
+        hint: `Split 24 unit cubes equally among the 4 y-bags: 24 ÷ 4.`,
+        explanation: `Dividing both sides by 4 gives 4y ÷ 4 = 24 ÷ 4, so y = 6.`
+      },
+      {
+        id: `t2_q14`,
+        skill: `Multiply & Divide Equality`,
+        outcome: `PR04.04`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `Scale A shows 2G + 4 = 10, and Scale B shows G + 2 = 5. Which operation shows that Scale A and Scale B are equivalent?`,
+        visual: {
+          type: `dualBalance`,
+          aLeft: `2G + 4`,
+          aRight: `10`,
+          bLeft: `G + 2`,
+          bRight: `5`
+        },
+        choices: [
+          `Dividing both sides of Scale A by 2 gives Scale B`,
+          `Subtracting 2 from both sides of Scale A gives Scale B`,
+          `Adding 5 to both sides of Scale B gives Scale A`,
+          `They are not equivalent because the numbers changed`
+        ],
+        correctIndex: 0,
+        hint: `Compare 2G + 4 → G + 2 and 10 → 5. Every amount was cut in half!`,
+        explanation: `Halving (dividing by 2) both sides of 2G + 4 = 10 yields G + 2 = 5. In both models, G = 3.`
+      },
+      {
+        id: `t2_q15`,
+        skill: `Multiply & Divide Equality`,
+        outcome: `PR04.04`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `Look at the pair of equations: 8k = 40 and 2k = 10. What operation turned the first equation into the second equivalent equation?`,
+        visual: null,
+        choices: [
+          `Dividing both sides by 4`,
+          `Subtracting 6 from both sides`,
+          `Dividing both sides by 2`,
+          `Subtracting 30 from both sides`
+        ],
+        correctIndex: 0,
+        hint: `What do you divide 8 by to get 2, and 40 by to get 10?`,
+        explanation: `8k ÷ 4 = 2k and 40 ÷ 4 = 10. Dividing both sides by 4 preserves equality (k = 5 in both).`
+      },
+      {
+        id: `t2_q16`,
+        skill: `Equivalent Equations`,
+        outcome: `PR04.05`,
+        level: `Challenge`,
+        type: `mc`,
+        prompt: `Are 9 = 3s and 18 = 9s equivalent equations?`,
+        visual: null,
+        choices: [
+          `No — the left side was multiplied by 2, while the right side was multiplied by 3`,
+          `Yes — both sides were multiplied by 2`,
+          `Yes — both sides were multiplied by 3`,
+          `No — the variable cannot be on the right side`
+        ],
+        correctIndex: 0,
+        hint: `From 9 to 18 is × 2. From 3s to 9s is × 3.`,
+        explanation: `In 9 = 3s, s = 3. In 18 = 9s, s = 2. Because the left side was doubled (× 2) and the right side was tripled (× 3), equality was not preserved.`
+      },
+      {
+        id: `t2_q17`,
+        skill: `Equivalent Equations`,
+        outcome: `PR04.05`,
+        level: `Challenge`,
+        type: `mc`,
+        prompt: `Are 2g + 3 = 7 and 3g + 4 = 8 equivalent equations?`,
+        visual: null,
+        choices: [
+          `No — g + 1 was added to the left side, but only 1 was added to the right side`,
+          `Yes — 1 was added to every number`,
+          `Yes — both equations have the same solution g = 2`,
+          `No — you cannot have 3g in an equation`
+        ],
+        correctIndex: 0,
+        hint: `Test g = 2 in the first equation (2×2 + 3 = 7). Does g = 2 work in 3g + 4 = 8?`,
+        explanation: `Adding an extra bag g + 1 on the left and only + 1 on the right breaks the balance! In 2g + 3 = 7, g = 2, whereas in 3g + 4 = 8, 3(2) + 4 = 10 ≠ 8.`
+      },
+      {
+        id: `t2_q18`,
+        skill: `Add & Subtract Equality`,
+        outcome: `PR04.05`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `Enter the missing number to keep the equations equivalent`,
+        prompt: `Given 4t = 8, preserve equality to fill in the missing number: 4t + 2 = ___`,
+        visual: null,
+        accepted: [`10`],
+        hint: `2 was added to the left side (4t + 2). Add 2 to the right side (8 + 2).`,
+        explanation: `Adding 2 to both sides of 4t = 8 gives 4t + 2 = 8 + 2 = 10.`
+      },
+      {
+        id: `t2_q19`,
+        skill: `Multiply & Divide Equality`,
+        outcome: `PR04.05`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `Enter the missing right side value`,
+        prompt: `Starting with 3n + 2 = 8, double (× 2) both sides to complete the equivalent equation: 6n + 4 = ___`,
+        visual: null,
+        accepted: [`16`],
+        hint: `The left side (3n + 2) was doubled to 6n + 4. Double the right side (8 × 2).`,
+        explanation: `Doubling both sides gives 2(3n + 2) = 2(8), so 6n + 4 = 16.`
+      },
+      {
+        id: `t2_q20`,
+        skill: `Pan Balance Models`,
+        outcome: `PR04.03`,
+        level: `Core`,
+        type: `input`,
+        inputLabel: `Enter the size of one jump p`,
+        prompt: `This number line model shows two equivalent equations: 3p = 15 (three equal jumps to 15) and 6p = 30 (six equal jumps to 30). What is the value of one jump p?`,
+        visual: {
+          type: `numberLine`,
+          jumps1: 3,
+          total1: 15,
+          jumps2: 6,
+          total2: 30,
+          varName: `p`
+        },
+        accepted: [`5`],
+        hint: `All the jumps are the exact same length! Divide 15 by 3 (or 30 by 6).`,
+        explanation: `15 ÷ 3 = 5 and 30 ÷ 6 = 5. Every jump p is 5 units long in both equivalent equations.`
+      },
+      {
+        id: `t2_q21`,
+        skill: `Pan Balance Models`,
+        outcome: `PR04`,
+        level: `Core`,
+        type: `mc`,
+        prompt: `There were 24 muffins on a tray at the start. Some muffins (m) have been eaten, and 11 muffins remain. Which equation represents this situation?`,
+        visual: null,
+        choices: [`24 − m = 11`, `24 + m = 11`, `11 − m = 24`, `24m = 11`],
+        correctIndex: 0,
+        hint: `Start with 24 muffins, subtract the m muffins eaten, and that equals 11 left.`,
+        explanation: `Starting with 24 and removing m leaves 11, written as 24 − m = 11 (where m = 13).`
+      },
+      {
+        id: `t2_q22`,
+        skill: `Equivalent Equations`,
+        outcome: `PR04.05`,
+        level: `Challenge`,
+        type: `input`,
+        inputLabel: `Find the value of b`,
+        prompt: `Use preservation of equality to solve 5b − 3 = 17. First add 3 to both sides (5b = 20), then divide both sides by 5. What is b?`,
+        visual: null,
+        accepted: [`4`],
+        hint: `After adding 3 to both sides you get 5b = 20. Now compute 20 ÷ 5.`,
+        explanation: `5b − 3 + 3 = 17 + 3 gives 5b = 20. Dividing both sides by 5 gives b = 4.`
+      }
+    ];
+
+    /* =========================================================================
+       APPLICATION STATE
+       ========================================================================= */
+
+    let appState = {
+      activeTopic: 1,
+      currentIndex: { 1: 0, 2: 0 },
+      filter: `all`,
+      labOpen: false,
+      lab1: { rule: `2n+1`, n: 4, w: 3 },
+      lab2: { preset: `3x=9`, leftBags: 3, leftCubes: 0, rightBags: 0, rightCubes: 9, xVal: 3 },
+      answers: {}, // key: q.id -> { selectedIndex, inputVal, isCorrect, attempts, hintShown }
+      streak: 0,
+      bestStreak: 0
+    };
+
+    let selectedChoicePending = null;
+
+    /* =========================================================================
+       PERSISTENCE (notebookAppApi)
+       ========================================================================= */
+
+    async function saveAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Non-fatal in standalone offline browser mode
+      }
+    }
+
+    async function loadInitialState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.activeTopic === 1 || saved.activeTopic === 2) appState.activeTopic = saved.activeTopic;
+            if (saved.currentIndex && typeof saved.currentIndex === `object`) {
+              appState.currentIndex = {
+                1: Number(saved.currentIndex[1]) || 0,
+                2: Number(saved.currentIndex[2]) || 0
+              };
+            }
+            if (typeof saved.filter === `string`) appState.filter = saved.filter;
+            if (typeof saved.labOpen === `boolean`) appState.labOpen = saved.labOpen;
+            if (saved.lab1 && typeof saved.lab1 === `object`) appState.lab1 = Object.assign(appState.lab1, saved.lab1);
+            if (saved.lab2 && typeof saved.lab2 === `object`) appState.lab2 = Object.assign(appState.lab2, saved.lab2);
+            if (saved.answers && typeof saved.answers === `object`) appState.answers = saved.answers;
+            if (typeof saved.streak === `number`) appState.streak = saved.streak;
+            if (typeof saved.bestStreak === `number`) appState.bestStreak = saved.bestStreak;
+          }
+        }
+      } catch (err) {
+        // Safe fallback to default state
+      }
+    }
+
+    /* =========================================================================
+       HELPERS
+       ========================================================================= */
+
+    function getTopicQuestions(topicNum) {
+      return topicNum === 1 ? TOPIC_1_QUESTIONS : TOPIC_2_QUESTIONS;
+    }
+
+    function normalizeAnswer(str) {
+      return String(str || ``)
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ``)
+        .replace(/×/g, `*`);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById(`utility-toast`);
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add(`visible`);
+      setTimeout(function () {
+        const t = document.getElementById(`utility-toast`);
+        if (t) t.classList.remove(`visible`);
+      }, 4500);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    /* =========================================================================
+       SVG & TABLE VISUAL RENDERERS (Token-colored, zero raw hex in body)
+       ========================================================================= */
+
+    function renderTableVisual(vis) {
+      let html = `<table class="math-table">`;
+      if (vis.horizontal) {
+        html += `<thead><tr>`;
+        vis.headers.forEach(function (h) {
+          html += `<th>${escapeHtml(h)}</th>`;
+        });
+        html += `</tr></thead><tbody>`;
+        vis.rows.forEach(function (row) {
+          html += `<tr>`;
+          row.forEach(function (cell, cIdx) {
+            const cls = (vis.highlightCol === cIdx || cell === `?`) ? ` class="mystery-cell"` : ``;
+            html += `<td${cls}>${escapeHtml(cell)}</td>`;
+          });
+          html += `</tr>`;
+        });
+        html += `</tbody>`;
+      } else {
+        html += `<thead><tr>`;
+        vis.headers.forEach(function (h) {
+          html += `<th>${escapeHtml(h)}</th>`;
+        });
+        html += `</tr></thead><tbody>`;
+        vis.rows.forEach(function (row, rIdx) {
+          html += `<tr>`;
+          row.forEach(function (cell) {
+            const isMystery = cell === `?` || vis.highlightRow === rIdx;
+            const cls = isMystery ? ` class="mystery-cell"` : ``;
+            html += `<td${cls}>${escapeHtml(cell)}</td>`;
+          });
+          html += `</tr>`;
+        });
+        html += `</tbody>`;
+      }
+      html += `</table>`;
+      return html;
+    }
+
+    function renderTrianglesPatternSvg(steps) {
+      let xCursor = 16;
+      let parts = ``;
+      steps.forEach(function (n) {
+        const w = n * 34 + 14;
+        parts += `<text x="${xCursor + w / 2 - 4}" y="20" text-anchor="middle" font-size="13" font-weight="800" fill="var(--on-surface-variant)">Fig ${n}</text>`;
+        for (let i = 0; i < n; i++) {
+          const bx = xCursor + i * 34;
+          const topX = bx + 17;
+          const by = 82;
+          const ty = 42;
+          parts += `<line x1="${bx}" y1="${by}" x2="${bx + 34}" y2="${by}" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>`;
+          parts += `<line x1="${bx}" y1="${by}" x2="${topX}" y2="${ty}" stroke="var(--secondary)" stroke-width="4" stroke-linecap="round"/>`;
+          parts += `<line x1="${bx + 34}" y1="${by}" x2="${topX}" y2="${ty}" stroke="var(--tertiary)" stroke-width="4" stroke-linecap="round"/>`;
+          if (i < n - 1) {
+            parts += `<line x1="${topX}" y1="${ty}" x2="${topX + 34}" y2="${ty}" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>`;
+          }
+        }
+        const count = 2 * n + 1;
+        parts += `<text x="${xCursor + w / 2 - 4}" y="106" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">${count} sticks</text>`;
+        xCursor += w + 28;
+      });
+      return `<svg class="math-svg" viewBox="0 0 ${Math.max(420, xCursor + 10)} 120" aria-hidden="true">${parts}</svg>`;
+    }
+
+    function renderPolygonSvg(vis) {
+      const lbl = vis.labels || [];
+      let inner = ``;
+      if (vis.shape === `square`) {
+        inner = `
+          <rect x="140" y="25" width="120" height="120" rx="8" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="4"/>
+          <text x="200" y="18" text-anchor="middle" font-size="16" font-weight="800" fill="var(--on-surface)">${escapeHtml(lbl[0] || `s`)}</text>
+          <text x="275" y="90" text-anchor="start" font-size="16" font-weight="800" fill="var(--on-surface)">${escapeHtml(lbl[1] || `s`)}</text>
+          <text x="200" y="164" text-anchor="middle" font-size="16" font-weight="800" fill="var(--on-surface)">${escapeHtml(lbl[2] || `s`)}</text>
+          <text x="125" y="90" text-anchor="end" font-size="16" font-weight="800" fill="var(--on-surface)">${escapeHtml(lbl[3] || `s`)}</text>
+        `;
+      } else if (vis.shape === `rectangle`) {
+        inner = `
+          <rect x="105" y="35" width="190" height="105" rx="8" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="4"/>
+          <text x="200" y="24" text-anchor="middle" font-size="16" font-weight="800" fill="var(--primary)">${escapeHtml(lbl[0] || `l`)}</text>
+          <text x="308" y="92" text-anchor="start" font-size="16" font-weight="800" fill="var(--secondary)">${escapeHtml(lbl[1] || `w`)}</text>
+        `;
+      } else if (vis.shape === `pentagon`) {
+        inner = `
+          <polygon points="200,20 272,72 245,152 155,152 128,72" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="4" stroke-linejoin="round"/>
+          <text x="200" y="96" text-anchor="middle" font-size="16" font-weight="800" fill="var(--secondary)">Regular Pentagon</text>
+          <text x="255" y="42" text-anchor="start" font-size="16" font-weight="800" fill="var(--primary)">${escapeHtml(lbl[0] || `m`)}</text>
+        `;
+      } else if (vis.shape === `hexagon`) {
+        inner = `
+          <polygon points="200,20 265,55 265,125 200,160 135,125 135,55" fill="var(--surface-container-low)" stroke="var(--tertiary)" stroke-width="4" stroke-linejoin="round"/>
+          <text x="200" y="96" text-anchor="middle" font-size="15" font-weight="800" fill="var(--on-surface)">Regular Hexagon</text>
+          <text x="275" y="94" text-anchor="start" font-size="16" font-weight="800" fill="var(--primary)">${escapeHtml(lbl[0] || `k`)}</text>
+        `;
+      } else if (vis.shape === `irregularHex`) {
+        inner = `
+          <polygon points="150,30 250,30 295,90 250,150 150,150 105,90" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="4" stroke-linejoin="round"/>
+          <text x="200" y="22" text-anchor="middle" font-size="16" font-weight="800" fill="var(--primary)">a</text>
+          <text x="200" y="168" text-anchor="middle" font-size="16" font-weight="800" fill="var(--primary)">a</text>
+          <text x="282" y="58" text-anchor="start" font-size="16" font-weight="800" fill="var(--secondary)">b</text>
+          <text x="118" y="128" text-anchor="end" font-size="16" font-weight="800" fill="var(--secondary)">b</text>
+          <text x="282" y="128" text-anchor="start" font-size="16" font-weight="800" fill="var(--on-surface)">c</text>
+          <text x="118" y="58" text-anchor="end" font-size="16" font-weight="800" fill="var(--on-surface)">c</text>
+        `;
+      } else if (vis.shape === `quad`) {
+        inner = `
+          <polygon points="130,36 270,28 288,142 118,136" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="4" stroke-linejoin="round"/>
+          <text x="200" y="22" text-anchor="middle" font-size="16" font-weight="800" fill="var(--primary)">a = ${escapeHtml(lbl[0] || `4`)}</text>
+          <text x="290" y="88" text-anchor="start" font-size="16" font-weight="800" fill="var(--secondary)">b = ${escapeHtml(lbl[1] || `7`)}</text>
+          <text x="202" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="var(--on-surface)">c = ${escapeHtml(lbl[2] || `5`)}</text>
+          <text x="112" y="90" text-anchor="end" font-size="16" font-weight="800" fill="var(--primary)">d = ${escapeHtml(lbl[3] || `8`)}</text>
+        `;
+      }
+      return `<svg class="math-svg" viewBox="0 0 400 176" aria-hidden="true">${inner}</svg>`;
+    }
+
+    function renderPanItems(cx, py, bags, cubes, bagLabel, customText) {
+      if (customText || bags > 5 || cubes > 12) {
+        const label = customText || `${bags > 0 ? bags + (bagLabel || `x`) : ``}${bags > 0 && cubes > 0 ? ` + ` : ``}${cubes > 0 ? cubes : (bags === 0 ? `0` : ``)}`;
+        return `
+          <rect x="${cx - 56}" y="${py - 40}" width="112" height="36" rx="18" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="3"/>
+          <text x="${cx}" y="${py - 16}" text-anchor="middle" font-size="16" font-weight="900" fill="var(--on-surface)">${escapeHtml(label)}</text>
+        `;
+      }
+      let out = ``;
+      const totalItems = bags + cubes;
+      if (totalItems === 0) {
+        return `<text x="${cx}" y="${py - 12}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--on-surface-variant)">0</text>`;
+      }
+      const cols = Math.min(4, Math.max(bags, Math.min(4, cubes)));
+      let xStart = cx - (bags * 28 + Math.min(cubes, 4) * 18) / 2;
+      if (bags > 0 && cubes === 0) xStart = cx - (bags * 28) / 2;
+      if (bags === 0 && cubes > 0) xStart = cx - (Math.min(cubes, 4) * 18) / 2;
+
+      for (let b = 0; b < bags; b++) {
+        const bx = xStart + b * 28;
+        out += `
+          <rect x="${bx}" y="${py - 34}" width="24" height="32" rx="8" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="2"/>
+          <text x="${bx + 12}" y="${py - 13}" text-anchor="middle" font-size="13" font-weight="900" fill="var(--on-primary)">${escapeHtml(bagLabel || `x`)}</text>
+        `;
+      }
+      const cubeBaseX = xStart + bags * 28 + (bags > 0 ? 6 : 0);
+      for (let c = 0; c < cubes; c++) {
+        const row = Math.floor(c / 4);
+        const col = c % 4;
+        const ux = cubeBaseX + col * 18;
+        const uy = py - 16 - row * 17;
+        out += `
+          <rect x="${ux}" y="${uy}" width="15" height="15" rx="4" fill="var(--tertiary)" stroke="var(--on-surface)" stroke-width="1.8"/>
+          <text x="${ux + 7.5}" y="${uy + 11.5}" text-anchor="middle" font-size="10" font-weight="800" fill="var(--on-primary)">1</text>
+        `;
+      }
+      return out;
+    }
+
+    function renderBalanceSvg(vis) {
+      const tilt = Number(vis.tilt || 0); // 0 balanced, negative left heavy, positive right heavy
+      const leftY = 110 - tilt;
+      const rightY = 110 + tilt;
+      const leftContent = renderPanItems(110, leftY, vis.leftBags || 0, vis.leftCubes || 0, vis.bagLabel || `x`, vis.leftText);
+      const rightContent = renderPanItems(330, rightY, vis.rightBags || 0, vis.rightCubes || 0, vis.bagLabel || `x`, vis.rightText);
+      const beamColor = tilt === 0 ? `var(--positive)` : `var(--warning)`;
+
+      return `
+        <svg class="math-svg" viewBox="0 0 440 165" aria-hidden="true">
+          <!-- Fulcrum base -->
+          <polygon points="220,115 196,154 244,154" fill="var(--secondary)"/>
+          <rect x="170" y="152" width="100" height="8" rx="4" fill="var(--on-surface)"/>
+          <!-- Balance Beam -->
+          <line x1="110" y1="${leftY + 12}" x2="330" y2="${rightY + 12}" stroke="${beamColor}" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="220" cy="115" r="7" fill="var(--surface-container-low)" stroke="${beamColor}" stroke-width="4"/>
+          <!-- Left Pan -->
+          <line x1="110" y1="${leftY}" x2="110" y2="${leftY + 12}" stroke="var(--on-surface)" stroke-width="3"/>
+          <rect x="46" y="${leftY}" width="128" height="10" rx="5" fill="var(--on-surface)"/>
+          ${leftContent}
+          <!-- Right Pan -->
+          <line x1="330" y1="${rightY}" x2="330" y2="${rightY + 12}" stroke="var(--on-surface)" stroke-width="3"/>
+          <rect x="266" y="${rightY}" width="128" height="10" rx="5" fill="var(--on-surface)"/>
+          ${rightContent}
+        </svg>
+      `;
+    }
+
+    function renderDualBalanceSvg(vis) {
+      return `
+        <svg class="math-svg" viewBox="0 0 460 155" aria-hidden="true">
+          <text x="115" y="20" text-anchor="middle" font-size="13" font-weight="800" fill="var(--secondary)">SCALE A</text>
+          <polygon points="115,105 98,136 132,136" fill="var(--secondary)"/>
+          <line x1="45" y1="100" x2="185" y2="100" stroke="var(--positive)" stroke-width="5" stroke-linecap="round"/>
+          <rect x="18" y="64" width="76" height="32" rx="16" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="2.5"/>
+          <text x="56" y="85" text-anchor="middle" font-size="14" font-weight="900" fill="var(--on-surface)">${escapeHtml(vis.aLeft)}</text>
+          <rect x="136" y="64" width="76" height="32" rx="16" fill="var(--surface-container-low)" stroke="var(--tertiary)" stroke-width="2.5"/>
+          <text x="174" y="85" text-anchor="middle" font-size="14" font-weight="900" fill="var(--on-surface)">${escapeHtml(vis.aRight)}</text>
+
+          <text x="345" y="20" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">SCALE B</text>
+          <polygon points="345,105 328,136 362,136" fill="var(--primary)"/>
+          <line x1="275" y1="100" x2="415" y2="100" stroke="var(--positive)" stroke-width="5" stroke-linecap="round"/>
+          <rect x="248" y="64" width="76" height="32" rx="16" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="2.5"/>
+          <text x="286" y="85" text-anchor="middle" font-size="14" font-weight="900" fill="var(--on-surface)">${escapeHtml(vis.bLeft)}</text>
+          <rect x="366" y="64" width="76" height="32" rx="16" fill="var(--surface-container-low)" stroke="var(--tertiary)" stroke-width="2.5"/>
+          <text x="404" y="85" text-anchor="middle" font-size="14" font-weight="900" fill="var(--on-surface)">${escapeHtml(vis.bRight)}</text>
+        </svg>
+      `;
+    }
+
+    function renderNumberLineSvg(vis) {
+      let arcs1 = ``;
+      const startX = 40;
+      const span = 380;
+      const step1 = span / vis.jumps1;
+      for (let i = 0; i < vis.jumps1; i++) {
+        const x1 = startX + i * step1;
+        const x2 = x1 + step1;
+        const mx = (x1 + x2) / 2;
+        arcs1 += `<path d="M ${x1} 54 Q ${mx} 20 ${x2} 54" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round"/>`;
+        arcs1 += `<text x="${mx}" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">${escapeHtml(vis.varName)}</text>`;
+      }
+      let arcs2 = ``;
+      const step2 = span / vis.jumps2;
+      for (let j = 0; j < vis.jumps2; j++) {
+        const x1 = startX + j * step2;
+        const x2 = x1 + step2;
+        const mx = (x1 + x2) / 2;
+        arcs2 += `<path d="M ${x1} 118 Q ${mx} 88 ${x2} 118" fill="none" stroke="var(--secondary)" stroke-width="3" stroke-linecap="round"/>`;
+        arcs2 += `<text x="${mx}" y="94" text-anchor="middle" font-size="11" font-weight="800" fill="var(--secondary)">${escapeHtml(vis.varName)}</text>`;
+      }
+      return `
+        <svg class="math-svg" viewBox="0 0 460 145" aria-hidden="true">
+          <line x1="40" y1="54" x2="420" y2="54" stroke="var(--on-surface)" stroke-width="3" stroke-linecap="round"/>
+          ${arcs1}
+          <text x="40" y="72" text-anchor="middle" font-size="12" font-weight="800" fill="var(--on-surface)">0</text>
+          <text x="420" y="72" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">${vis.total1} (${vis.jumps1}${escapeHtml(vis.varName)} = ${vis.total1})</text>
+
+          <line x1="40" y1="118" x2="420" y2="118" stroke="var(--on-surface)" stroke-width="3" stroke-linecap="round"/>
+          ${arcs2}
+          <text x="40" y="136" text-anchor="middle" font-size="12" font-weight="800" fill="var(--on-surface)">0</text>
+          <text x="420" y="136" text-anchor="middle" font-size="12" font-weight="800" fill="var(--secondary)">${vis.total2} (${vis.jumps2}${escapeHtml(vis.varName)} = ${vis.total2})</text>
+        </svg>
+      `;
+    }
+
+    function renderQuestionVisual(vis) {
+      const stage = document.getElementById(`q-visual-stage`);
+      if (!stage) return;
+      if (!vis) {
+        stage.innerHTML = ``;
+        stage.classList.add(`is-empty`);
+        return;
+      }
+      stage.classList.remove(`is-empty`);
+      if (vis.type === `table`) {
+        stage.innerHTML = renderTableVisual(vis);
+      } else if (vis.type === `trianglesPattern`) {
+        stage.innerHTML = renderTrianglesPatternSvg(vis.steps);
+      } else if (vis.type === `polygon`) {
+        stage.innerHTML = renderPolygonSvg(vis);
+      } else if (vis.type === `balance`) {
+        stage.innerHTML = renderBalanceSvg(vis);
+      } else if (vis.type === `dualBalance`) {
+        stage.innerHTML = renderDualBalanceSvg(vis);
+      } else if (vis.type === `numberLine`) {
+        stage.innerHTML = renderNumberLineSvg(vis);
+      }
+    }
+
+    /* =========================================================================
+       INTERACTIVE SANDBOX LABS (Topic 1 & Topic 2)
+       ========================================================================= */
+
+    function toggleInteractiveLab() {
+      appState.labOpen = !appState.labOpen;
+      renderLabVisibility();
+      saveAppState();
+    }
+
+    function renderLabVisibility() {
+      const b1 = document.getElementById(`lab-body-topic-1`);
+      const b2 = document.getElementById(`lab-body-topic-2`);
+      const txt = document.getElementById(`lab-toggle-text`);
+      const heading = document.getElementById(`lab-heading`);
+      const pill = document.getElementById(`lab-formula-pill`);
+
+      if (!b1 || !b2 || !txt || !heading || !pill) return;
+
+      if (appState.activeTopic === 1) {
+        heading.textContent = `Pattern & Formula Explorer`;
+        b2.classList.add(`hidden`);
+        if (appState.labOpen) {
+          b1.classList.remove(`hidden`);
+          txt.textContent = `Hide Interactive Sandbox Lab`;
+          updateLab1();
+        } else {
+          b1.classList.add(`hidden`);
+          txt.textContent = `Open Interactive Sandbox Lab`;
+        }
+      } else {
+        heading.textContent = `Interactive Pan Balance Lab`;
+        b1.classList.add(`hidden`);
+        if (appState.labOpen) {
+          b2.classList.remove(`hidden`);
+          txt.textContent = `Hide Interactive Sandbox Lab`;
+          renderLab2();
+        } else {
+          b2.classList.add(`hidden`);
+          txt.textContent = `Open Interactive Sandbox Lab`;
+        }
+      }
+    }
+
+    function syncLab1NFromSlider(val) {
+      const nInput = document.getElementById(`lab1-n-number`);
+      if (nInput) nInput.value = val;
+      appState.lab1.n = Math.max(1, Math.min(10, Number(val) || 1));
+      updateLab1();
+      saveAppState();
+    }
+
+    function syncLab1NFromNumber(val) {
+      const clamped = Math.max(1, Math.min(10, Number(val) || 1));
+      const nSlider = document.getElementById(`lab1-n-slider`);
+      if (nSlider) nSlider.value = clamped;
+      appState.lab1.n = clamped;
+      updateLab1();
+      saveAppState();
+    }
+
+    function syncLab1WFromSlider(val) {
+      const wInput = document.getElementById(`lab1-w-number`);
+      if (wInput) wInput.value = val;
+      appState.lab1.w = Math.max(1, Math.min(8, Number(val) || 1));
+      updateLab1();
+      saveAppState();
+    }
+
+    function syncLab1WFromNumber(val) {
+      const clamped = Math.max(1, Math.min(8, Number(val) || 1));
+      const wSlider = document.getElementById(`lab1-w-slider`);
+      if (wSlider) wSlider.value = clamped;
+      appState.lab1.w = clamped;
+      updateLab1();
+      saveAppState();
+    }
+
+    function updateLab1() {
+      const sel = document.getElementById(`lab1-rule-select`);
+      const wGroup = document.getElementById(`lab1-w-group`);
+      const varName = document.getElementById(`lab1-var-name`);
+      const pill = document.getElementById(`lab-formula-pill`);
+      const out = document.getElementById(`lab1-visual-output`);
+      const exp = document.getElementById(`lab1-explanation`);
+      if (!sel || !wGroup || !varName || !pill || !out || !exp) return;
+
+      appState.lab1.rule = sel.value;
+      const n = appState.lab1.n;
+      const w = appState.lab1.w;
+
+      if (sel.value === `rect`) {
+        wGroup.style.display = `grid`;
+        varName.textContent = `l`;
+        const area = n * w;
+        const perim = 2 * n + 2 * w;
+        pill.textContent = `A = ${n} × ${w} = ${area}`;
+        exp.textContent = `A rectangle with length l = ${n} and width w = ${w} holds ${area} unit squares and has perimeter P = 2l + 2w = ${perim}.`;
+
+        let cells = ``;
+        const cw = 26;
+        for (let r = 0; r < w; r++) {
+          for (let c = 0; c < n; c++) {
+            cells += `<rect x="${20 + c * cw}" y="${20 + r * cw}" width="${cw - 3}" height="${cw - 3}" rx="5" fill="var(--tertiary)"/>`;
+          }
+        }
+        out.innerHTML = `
+          <svg class="math-svg" viewBox="0 0 ${Math.max(300, n * cw + 40)} ${w * cw + 45}" aria-hidden="true">${cells}</svg>
+          <div class="equation-pill">Area = ${area} sq units | Perimeter = ${perim} units</div>
+        `;
+      } else {
+        wGroup.style.display = `none`;
+        varName.textContent = sel.value === `4s` ? `s` : `n`;
+        let rows = [];
+        for (let i = 1; i <= 5; i++) {
+          const val = sel.value === `2n+1` ? 2 * i + 1 : sel.value === `3n` ? 3 * i : 4 * i;
+          rows.push([String(i), String(val)]);
+        }
+        const curVal = sel.value === `2n+1` ? 2 * n + 1 : sel.value === `3n` ? 3 * n : 4 * n;
+        const ruleName = sel.value === `2n+1` ? `2n + 1` : sel.value === `3n` ? `3n` : `4s`;
+        pill.textContent = `Rule: ${ruleName} → ${curVal}`;
+        exp.textContent = sel.value === `4s`
+          ? `A square with side length s = ${n} has perimeter P = 4(${n}) = ${curVal}.`
+          : `When n = ${n}, substituting into ${ruleName} gives ${curVal}.`;
+        out.innerHTML = renderTableVisual({
+          headers: [sel.value === `4s` ? `Side (s)` : `Term (n)`, `Value (${ruleName})`],
+          rows: rows,
+          highlightRow: n <= 5 ? n - 1 : -1
+        }) + `<div class="equation-pill">For ${varName.textContent} = ${n}, output = ${curVal}</div>`;
+      }
+    }
+
+    function loadLab2Preset(presetVal) {
+      appState.lab2.preset = presetVal;
+      if (presetVal === `3x=9`) {
+        appState.lab2.leftBags = 3;
+        appState.lab2.leftCubes = 0;
+        appState.lab2.rightBags = 0;
+        appState.lab2.rightCubes = 9;
+      } else if (presetVal === `2x+4=10`) {
+        appState.lab2.leftBags = 2;
+        appState.lab2.leftCubes = 4;
+        appState.lab2.rightBags = 0;
+        appState.lab2.rightCubes = 10;
+      } else {
+        appState.lab2.leftBags = 1;
+        appState.lab2.leftCubes = 2;
+        appState.lab2.rightBags = 0;
+        appState.lab2.rightCubes = 5;
+      }
+      renderLab2();
+      saveAppState();
+    }
+
+    function resetLab2() {
+      loadLab2Preset(appState.lab2.preset);
+    }
+
+    function applyLab2Op(side, op, amt) {
+      const st = appState.lab2;
+      if (op === `add`) {
+        st.leftCubes += amt;
+        if (side === `both`) st.rightCubes += amt;
+      } else if (op === `sub`) {
+        if (side === `both`) {
+          if (st.leftCubes >= amt && st.rightCubes >= amt) {
+            st.leftCubes -= amt;
+            st.rightCubes -= amt;
+          } else {
+            showToast(`Not enough single unit cubes on both sides to subtract ${amt}. Try + 2 first or reset!`);
+            return;
+          }
+        } else {
+          if (st.leftCubes >= amt) {
+            st.leftCubes -= amt;
+          } else {
+            showToast(`No loose cubes left on the left pan to subtract!`);
+            return;
+          }
+        }
+      } else if (op === `mul`) {
+        if (st.leftBags * amt <= 12 && st.rightCubes * amt <= 40) {
+          st.leftBags *= amt;
+          st.leftCubes *= amt;
+          if (side === `both`) {
+            st.rightBags *= amt;
+            st.rightCubes *= amt;
+          }
+        } else {
+          showToast(`Scale limit reached — reset the scale to keep exploring!`);
+          return;
+        }
+      } else if (op === `div`) {
+        if (st.leftBags % amt === 0 && st.leftCubes % amt === 0 && st.rightBags % amt === 0 && st.rightCubes % amt === 0) {
+          st.leftBags /= amt;
+          st.leftCubes /= amt;
+          if (side === `both`) {
+            st.rightBags /= amt;
+            st.rightCubes /= amt;
+          }
+        } else {
+          showToast(`Every term must be divisible by ${amt} for whole-number blocks. Try doubling first!`);
+          return;
+        }
+      }
+      renderLab2();
+      saveAppState();
+    }
+
+    function formatSideExpr(bags, cubes) {
+      if (bags > 0 && cubes > 0) return `${bags === 1 ? `` : bags}x + ${cubes}`;
+      if (bags > 0) return `${bags === 1 ? `` : bags}x`;
+      return `${cubes}`;
+    }
+
+    function renderLab2() {
+      const st = appState.lab2;
+      const xVal = st.xVal || 3;
+      const leftTotal = st.leftBags * xVal + st.leftCubes;
+      const rightTotal = st.rightBags * xVal + st.rightCubes;
+      const isBalanced = leftTotal === rightTotal;
+      const tilt = isBalanced ? 0 : (leftTotal > rightTotal ? -10 : 10);
+
+      const statusPill = document.getElementById(`lab2-status-pill`);
+      const svgWrap = document.getElementById(`lab2-svg-wrap`);
+      const eqReadout = document.getElementById(`lab2-eq-readout`);
+      const labPill = document.getElementById(`lab-formula-pill`);
+
+      if (statusPill) {
+        statusPill.className = `balance-status-pill ${isBalanced ? `balanced` : `tilted`}`;
+        statusPill.textContent = isBalanced
+          ? `Balanced (${leftTotal} = ${rightTotal}): Equality Preserved!`
+          : `Tilted (${leftTotal} ≠ ${rightTotal}): Left and right do not match!`;
+      }
+
+      const leftExpr = formatSideExpr(st.leftBags, st.leftCubes);
+      const rightExpr = formatSideExpr(st.rightBags, st.rightCubes);
+      const eqStr = `${leftExpr} ${isBalanced ? `=` : `≠`} ${rightExpr}`;
+      if (eqReadout) eqReadout.textContent = eqStr;
+      if (labPill) labPill.textContent = `Scale: ${eqStr}`;
+      if (svgWrap) {
+        svgWrap.innerHTML = renderBalanceSvg({
+          leftBags: st.leftBags,
+          leftCubes: st.leftCubes,
+          rightBags: st.rightBags,
+          rightCubes: st.rightCubes,
+          bagLabel: `x`,
+          tilt: tilt
+        });
+      }
+    }
+
+    /* =========================================================================
+       CORE RENDERING & INTERACTION
+       ========================================================================= */
+
+    function switchTopic(topicNum) {
+      appState.activeTopic = topicNum;
+      selectedChoicePending = null;
+
+      const t1 = document.getElementById(`tab-topic-1`);
+      const t2 = document.getElementById(`tab-topic-2`);
+      if (t1 && t2) {
+        t1.classList.toggle(`active`, topicNum === 1);
+        t2.classList.toggle(`active`, topicNum === 2);
+        t1.setAttribute(`aria-selected`, topicNum === 1 ? `true` : `false`);
+        t2.setAttribute(`aria-selected`, topicNum === 2 ? `true` : `false`);
+      }
+
+      renderLabVisibility();
+      renderCurrentQuestion();
+      renderNavigator();
+      renderScorecards();
+      saveAppState();
+    }
+
+    function setFilter(filterKey) {
+      appState.filter = filterKey;
+      [`all`, `unanswered`, `correct`, `incorrect`].forEach(function (k) {
+        const el = document.getElementById(`filter-${k}`);
+        if (el) el.classList.toggle(`active`, k === filterKey);
+      });
+      renderNavigator();
+      saveAppState();
+    }
+
+    function jumpToQuestion(idx) {
+      const qs = getTopicQuestions(appState.activeTopic);
+      if (idx < 0 || idx >= qs.length) return;
+      appState.currentIndex[appState.activeTopic] = idx;
+      selectedChoicePending = null;
+      renderCurrentQuestion();
+      renderNavigator();
+      saveAppState();
+    }
+
+    function navigateQuestion(delta) {
+      const qs = getTopicQuestions(appState.activeTopic);
+      const cur = appState.currentIndex[appState.activeTopic] || 0;
+      const next = cur + delta;
+      if (next >= 0 && next < qs.length) {
+        jumpToQuestion(next);
+      }
+    }
+
+    function renderCurrentQuestion() {
+      const qs = getTopicQuestions(appState.activeTopic);
+      const idx = appState.currentIndex[appState.activeTopic] || 0;
+      const q = qs[idx];
+      if (!q) return;
+
+      const saved = appState.answers[q.id];
+
+      const skillBadge = document.getElementById(`q-skill-badge`);
+      const outcomeTag = document.getElementById(`q-outcome-tag`);
+      const levelTag = document.getElementById(`q-level-tag`);
+      const counter = document.getElementById(`q-counter`);
+      const prompt = document.getElementById(`q-prompt`);
+      const choicesWrap = document.getElementById(`q-choices-container`);
+      const inputWrap = document.getElementById(`q-input-container`);
+      const inputLabel = document.getElementById(`q-input-label`);
+      const textInput = document.getElementById(`q-text-input`);
+      const hintBox = document.getElementById(`q-hint-box`);
+      const hintText = document.getElementById(`q-hint-text`);
+      const fbBox = document.getElementById(`q-feedback-box`);
+      const fbTitle = document.getElementById(`q-feedback-title`);
+      const fbText = document.getElementById(`q-feedback-text`);
+      const retryBtn = document.getElementById(`btn-retry`);
+      const prevBtn = document.getElementById(`btn-prev`);
+      const nextBtn = document.getElementById(`btn-next`);
+
+      if (skillBadge) skillBadge.textContent = q.skill;
+      if (outcomeTag) outcomeTag.textContent = q.outcome;
+      if (levelTag) levelTag.textContent = q.level;
+      if (counter) counter.textContent = `Question ${idx + 1} of ${qs.length}`;
+      if (prompt) prompt.textContent = q.prompt;
+
+      renderQuestionVisual(q.visual);
+
+      // Hint state
+      if (hintBox && hintText) {
+        hintText.textContent = q.hint;
+        hintBox.classList.toggle(`visible`, Boolean(saved && saved.hintShown));
+      }
+
+      // Render input mode
+      if (q.type === `mc`) {
+        if (choicesWrap) choicesWrap.style.display = `grid`;
+        if (inputWrap) inputWrap.style.display = `none`;
+        if (choicesWrap) {
+          const letters = [`A`, `B`, `C`, `D`];
+          let html = ``;
+          q.choices.forEach(function (choiceText, cIdx) {
+            let cls = `choice-btn`;
+            if (saved && typeof saved.selectedIndex === `number`) {
+              if (cIdx === saved.selectedIndex) {
+                cls += saved.isCorrect ? ` correct` : ` incorrect`;
+              } else if (saved.isCorrect && cIdx === q.correctIndex) {
+                cls += ` correct`;
+              }
+            }
+            const disabledAttr = saved && saved.isCorrect ? ` disabled` : ``;
+            html += `
+              <button type="button" class="${cls}" onclick="selectChoice(${cIdx})"${disabledAttr}>
+                <span class="choice-letter">${letters[cIdx]}</span>
+                <span>${escapeHtml(choiceText)}</span>
+              </button>
+            `;
+          });
+          choicesWrap.innerHTML = html;
+        }
+      } else {
+        if (choicesWrap) choicesWrap.style.display = `none`;
+        if (inputWrap) inputWrap.style.display = `grid`;
+        if (inputLabel) inputLabel.textContent = q.inputLabel || `Type your answer`;
+        if (textInput) {
+          textInput.value = saved && saved.inputVal ? saved.inputVal : ``;
+          textInput.disabled = Boolean(saved && saved.isCorrect);
+        }
+      }
+
+      // Feedback banner
+      const fbIcon = document.getElementById(`q-feedback-icon`);
+      if (fbBox && fbTitle && fbText) {
+        if (saved && typeof saved.isCorrect === `boolean`) {
+          fbBox.className = `feedback-box visible ${saved.isCorrect ? `correct` : `incorrect`}`;
+          if (fbIcon) {
+            fbIcon.innerHTML = saved.isCorrect
+              ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--positive)" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`
+              : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--error)" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+          }
+          fbTitle.textContent = saved.isCorrect ? `Spot on! Well done.` : `Not quite yet — check your reasoning.`;
+          fbText.textContent = saved.isCorrect
+            ? q.explanation
+            : `Look at the hint or test the numbers again, then choose "Try Again" or enter a new answer.`;
+        } else {
+          fbBox.className = `feedback-box`;
+          if (fbIcon) fbIcon.innerHTML = ``;
+          fbTitle.textContent = ``;
+          fbText.textContent = ``;
+        }
+      }
+
+      if (retryBtn) {
+        retryBtn.style.display = saved && saved.isCorrect === false ? `inline-flex` : `none`;
+      }
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx === qs.length - 1;
+    }
+
+    function selectChoice(choiceIdx) {
+      const qs = getTopicQuestions(appState.activeTopic);
+      const idx = appState.currentIndex[appState.activeTopic] || 0;
+      const q = qs[idx];
+      if (!q) return;
+
+      const existing = appState.answers[q.id];
+      if (existing && existing.isCorrect) return;
+
+      const isCorrect = choiceIdx === q.correctIndex;
+      recordAttempt(q, { selectedIndex: choiceIdx, isCorrect: isCorrect });
+    }
+
+    function handleInputKeydown(evt) {
+      if (evt.key === `Enter`) {
+        evt.preventDefault();
+        checkCurrentAnswer();
+      }
+    }
+
+    function checkCurrentAnswer() {
+      const qs = getTopicQuestions(appState.activeTopic);
+      const idx = appState.currentIndex[appState.activeTopic] || 0;
+      const q = qs[idx];
+      const textInput = document.getElementById(`q-text-input`);
+      if (!q || !textInput) return;
+
+      const raw = textInput.value;
+      const norm = normalizeAnswer(raw);
+      if (!norm) {
+        showToast(`Please type an answer before checking!`);
+        textInput.focus();
+        return;
+      }
+
+      const acceptedList = (q.accepted || []).map(normalizeAnswer);
+      const isCorrect = acceptedList.includes(norm);
+      recordAttempt(q, { inputVal: raw.trim(), isCorrect: isCorrect });
+    }
+
+    function recordAttempt(q, resultObj) {
+      const prev = appState.answers[q.id] || {};
+      const attempts = (prev.attempts || 0) + 1;
+      appState.answers[q.id] = {
+        selectedIndex: resultObj.selectedIndex,
+        inputVal: resultObj.inputVal,
+        isCorrect: resultObj.isCorrect,
+        attempts: attempts,
+        hintShown: Boolean(prev.hintShown)
+      };
+
+      if (resultObj.isCorrect) {
+        appState.streak += 1;
+        if (appState.streak > appState.bestStreak) {
+          appState.bestStreak = appState.streak;
+        }
+      } else {
+        appState.streak = 0;
+      }
+
+      renderCurrentQuestion();
+      renderNavigator();
+      renderScorecards();
+      saveAppState();
+    }
+
+    function retryCurrentQuestion() {
+      const qs = getTopicQuestions(appState.activeTopic);
+      const idx = appState.currentIndex[appState.activeTopic] || 0;
+      const q = qs[idx];
+      if (!q) return;
+
+      const prev = appState.answers[q.id] || {};
+      appState.answers[q.id] = {
+        attempts: prev.attempts || 0,
+        hintShown: Boolean(prev.hintShown)
+      };
+      renderCurrentQuestion();
+      const textInput = document.getElementById(`q-text-input`);
+      if (textInput && q.type === `input`) textInput.focus();
+      saveAppState();
+    }
+
+    function showHint() {
+      const qs = getTopicQuestions(appState.activeTopic);
+      const idx = appState.currentIndex[appState.activeTopic] || 0;
+      const q = qs[idx];
+      if (!q) return;
+
+      const prev = appState.answers[q.id] || {};
+      appState.answers[q.id] = Object.assign({}, prev, { hintShown: true });
+      const hintBox = document.getElementById(`q-hint-box`);
+      const hintText = document.getElementById(`q-hint-text`);
+      if (hintBox && hintText) {
+        hintText.textContent = q.hint;
+        hintBox.classList.add(`visible`);
+      }
+      saveAppState();
+    }
+
+    function renderNavigator() {
+      const qs = getTopicQuestions(appState.activeTopic);
+      const curIdx = appState.currentIndex[appState.activeTopic] || 0;
+      const grid = document.getElementById(`q-map-grid`);
+      const title = document.getElementById(`nav-card-title`);
+      const skillList = document.getElementById(`skill-breakdown-list`);
+
+      if (title) {
+        title.textContent = appState.activeTopic === 1
+          ? `Topic 1 Questions (1–22)`
+          : `Topic 2 Questions (1–22)`;
+      }
+
+      if (grid) {
+        let html = ``;
+        qs.forEach(function (q, i) {
+          const saved = appState.answers[q.id];
+          const status = !saved || typeof saved.isCorrect !== `boolean`
+            ? `unanswered`
+            : saved.isCorrect ? `correct` : `incorrect`;
+
+          if (appState.filter !== `all` && appState.filter !== status) return;
+
+          let cls = `q-dot`;
+          if (i === curIdx) cls += ` is-current`;
+          if (status === `correct`) cls += ` is-correct`;
+          if (status === `incorrect`) cls += ` is-incorrect`;
+
+          html += `<button type="button" class="${cls}" onclick="jumpToQuestion(${i})" aria-label="Question ${i + 1}">${i + 1}</button>`;
+        });
+
+        if (!html) {
+          html = `<p style="grid-column: 1 / -1; margin:0; color: var(--on-surface-variant); font-size:0.875rem;">No questions match this filter yet.</p>`;
+        }
+        grid.innerHTML = html;
+      }
+
+      if (skillList) {
+        const groups = {};
+        qs.forEach(function (q) {
+          if (!groups[q.skill]) groups[q.skill] = { total: 0, correct: 0 };
+          groups[q.skill].total += 1;
+          const s = appState.answers[q.id];
+          if (s && s.isCorrect) groups[q.skill].correct += 1;
+        });
+        let sHtml = ``;
+        Object.keys(groups).forEach(function (name) {
+          const g = groups[name];
+          const pct = Math.round((g.correct / g.total) * 100);
+          sHtml += `
+            <div class="skill-item">
+              <div class="skill-head">
+                <span>${escapeHtml(name)}</span>
+                <span>${g.correct} / ${g.total}</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        });
+        skillList.innerHTML = sHtml;
+      }
+    }
+
+    function renderScorecards() {
+      const t1Correct = TOPIC_1_QUESTIONS.filter(function (q) {
+        return appState.answers[q.id] && appState.answers[q.id].isCorrect;
+      }).length;
+      const t2Correct = TOPIC_2_QUESTIONS.filter(function (q) {
+        return appState.answers[q.id] && appState.answers[q.id].isCorrect;
+      }).length;
+
+      const totalQ = TOPIC_1_QUESTIONS.length + TOPIC_2_QUESTIONS.length;
+      const totalCorrect = t1Correct + t2Correct;
+      const totalPct = Math.round((totalCorrect / totalQ) * 100);
+      const t1Pct = Math.round((t1Correct / TOPIC_1_QUESTIONS.length) * 100);
+      const t2Pct = Math.round((t2Correct / TOPIC_2_QUESTIONS.length) * 100);
+
+      const elTotal = document.getElementById(`stat-total-score`);
+      const elTotalPct = document.getElementById(`stat-total-pct`);
+      const elBarTotal = document.getElementById(`bar-total`);
+      const elT1 = document.getElementById(`stat-t1-score`);
+      const elBarT1 = document.getElementById(`bar-t1`);
+      const elT2 = document.getElementById(`stat-t2-score`);
+      const elBarT2 = document.getElementById(`bar-t2`);
+      const elStreak = document.getElementById(`stat-streak`);
+      const elBest = document.getElementById(`stat-best-streak`);
+
+      if (elTotal) elTotal.textContent = `${totalCorrect} / ${totalQ}`;
+      if (elTotalPct) elTotalPct.textContent = `${totalPct}% mastered across ${totalQ} questions`;
+      if (elBarTotal) elBarTotal.style.width = `${totalPct}%`;
+      if (elT1) elT1.textContent = `${t1Correct} / ${TOPIC_1_QUESTIONS.length}`;
+      if (elBarT1) elBarT1.style.width = `${t1Pct}%`;
+      if (elT2) elT2.textContent = `${t2Correct} / ${TOPIC_2_QUESTIONS.length}`;
+      if (elBarT2) elBarT2.style.width = `${t2Pct}%`;
+      if (elStreak) elStreak.textContent = String(appState.streak);
+      if (elBest) elBest.textContent = `Best streak: ${appState.bestStreak}`;
+    }
+
+    /* =========================================================================
+       RESET & DOWNLOADABLE OFFLINE CAPABILITIES
+       ========================================================================= */
+
+    function handleResetAll(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.remove(`btn-quiet`);
+        btn.classList.add(`btn-danger`);
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Click again to reset`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`btn-danger`);
+            btn.classList.add(`btn-quiet`);
+            const s = btn.querySelector(`span`);
+            if (s) s.textContent = `Reset Progress`;
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger`);
+      btn.classList.add(`btn-quiet`);
+      const s = btn.querySelector(`span`);
+      if (s) s.textContent = `Reset Progress`;
+
+      appState.answers = {};
+      appState.streak = 0;
+      appState.currentIndex = { 1: 0, 2: 0 };
+      renderCurrentQuestion();
+      renderNavigator();
+      renderScorecards();
+      saveAppState();
+      showToast(`All practice answers cleared — ready for a fresh start!`);
+    }
+
+    function exportProgressReport() {
+      const t1Correct = TOPIC_1_QUESTIONS.filter(function (q) {
+        return appState.answers[q.id] && appState.answers[q.id].isCorrect;
+      }).length;
+      const t2Correct = TOPIC_2_QUESTIONS.filter(function (q) {
+        return appState.answers[q.id] && appState.answers[q.id].isCorrect;
+      }).length;
+
+      let lines = [
+        `GRADE 6 ALGEBRA & BALANCE STUDIO — SCORE REPORT & WORKSHEET`,
+        `=========================================================`,
+        `Topic 1 (Letters, Tables & Formulas): ${t1Correct} / ${TOPIC_1_QUESTIONS.length}`,
+        `Topic 2 (Balancing Equations & Equality): ${t2Correct} / ${TOPIC_2_QUESTIONS.length}`,
+        `Overall Score: ${t1Correct + t2Correct} / ${TOPIC_1_QUESTIONS.length + TOPIC_2_QUESTIONS.length}`,
+        `Best Streak: ${appState.bestStreak}`,
+        ``,
+        `--- TOPIC 1: LETTERS, TABLES & FORMULAS ---`
+      ];
+
+      TOPIC_1_QUESTIONS.forEach(function (q, i) {
+        const s = appState.answers[q.id];
+        const status = s && s.isCorrect ? `[CORRECT]` : s && s.isCorrect === false ? `[NEEDS REVIEW]` : `[NOT ATTEMPTED]`;
+        const ans = q.type === `mc` ? q.choices[q.correctIndex] : q.accepted[0];
+        lines.push(`${i + 1}. ${status} (${q.outcome}) ${q.prompt}`);
+        lines.push(`   Answer: ${ans} | Why: ${q.explanation}`);
+      });
+
+      lines.push(``);
+      lines.push(`--- TOPIC 2: BALANCING EQUATIONS & EQUALITY ---`);
+      TOPIC_2_QUESTIONS.forEach(function (q, i) {
+        const s = appState.answers[q.id];
+        const status = s && s.isCorrect ? `[CORRECT]` : s && s.isCorrect === false ? `[NEEDS REVIEW]` : `[NOT ATTEMPTED]`;
+        const ans = q.type === `mc` ? q.choices[q.correctIndex] : q.accepted[0];
+        lines.push(`${i + 1}. ${status} (${q.outcome}) ${q.prompt}`);
+        lines.push(`   Answer: ${ans} | Why: ${q.explanation}`);
+      });
+
+      const content = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `grade6-algebra-balance-report.txt`
+        });
+        showToast(`Downloaded grade6-algebra-balance-report.txt!`);
+      } else {
+        triggerBlobDownload(content, `text/plain`, `grade6-algebra-balance-report.txt`);
+        showToast(`Downloaded grade6-algebra-balance-report.txt!`);
+      }
+    }
+
+    function downloadOfflineHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      const toastEl = clone.querySelector(`#utility-toast`);
+      if (toastEl) {
+        toastEl.textContent = ``;
+        toastEl.classList.remove(`visible`);
+      }
+      const htmlString = `<!DOCTYPE html>\n` + clone.outerHTML;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: htmlString,
+          contentType: `text/html`,
+          encoding: `UTF-8`,
+          filename: `grade6-algebra-balance-studio.html`
+        });
+        showToast(`Offline HTML app downloaded! Open it anytime in any web browser — no internet required.`);
+        return;
+      }
+      const triggered = triggerBlobDownload(htmlString, `text/html;charset=utf-8`, `grade6-algebra-balance-studio.html`);
+      if (triggered) {
+        showToast(`Offline HTML app downloaded! Open it anytime in any web browser — no internet required.`);
+      } else {
+        showToast(`Your browser restricted direct HTML download here. Use "Export Score & Key (.txt)" or Save Page As (Ctrl/Cmd+S).`);
+      }
+    }
+
+    function triggerBlobDownload(content, mimeType, filename) {
+      try {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement(`a`);
+        link.href = url;
+        link.download = filename;
+        link.style.display = `none`;
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(function () {
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }, 250);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /* =========================================================================
+       INIT
+       ========================================================================= */
+
+    async function initApp() {
+      await loadInitialState();
+
+      const sel1 = document.getElementById(`lab1-rule-select`);
+      const nSlider = document.getElementById(`lab1-n-slider`);
+      const nNum = document.getElementById(`lab1-n-number`);
+      const wSlider = document.getElementById(`lab1-w-slider`);
+      const wNum = document.getElementById(`lab1-w-number`);
+      const sel2 = document.getElementById(`lab2-preset-select`);
+
+      if (sel1) sel1.value = appState.lab1.rule;
+      if (nSlider) nSlider.value = appState.lab1.n;
+      if (nNum) nNum.value = appState.lab1.n;
+      if (wSlider) wSlider.value = appState.lab1.w;
+      if (wNum) wNum.value = appState.lab1.w;
+      if (sel2) sel2.value = appState.lab2.preset;
+
+      setFilter(appState.filter || `all`);
+      switchTopic(appState.activeTopic || 1);
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
