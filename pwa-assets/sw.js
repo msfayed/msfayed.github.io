@@ -1,6 +1,6 @@
 // A robust service worker for PWA functionality
 
-const CACHE_NAME = 'web-tools-pwa-v5';
+const CACHE_NAME = 'web-tools-pwa-final';
 const TOOL_PAGES = [
   '/tools/base64.html',
   '/tools/ev-charging-calculator.html', 
@@ -56,7 +56,10 @@ self.addEventListener('fetch', (event) => {
       event.respondWith(
         caches.match(event.request)
           .then((response) => {
-            return response || fetch(event.request);
+            if (response) {
+              return response;
+            }
+            return fetch(event.request);
           })
           .catch(error => {
             console.error('Fetch error for index:', error);
@@ -64,7 +67,7 @@ self.addEventListener('fetch', (event) => {
           })
       );
     } else {
-      // For other pages (like static resources), use cache-first approach
+      // For other pages and assets, use cache-first approach
       event.respondWith(
         caches.match(event.request)
           .then((response) => {
@@ -75,8 +78,8 @@ self.addEventListener('fetch', (event) => {
           })
           .catch(error => {
             console.error('Fetch error for asset:', error);
-            // Return from cache or let it fail
-            return caches.match('/tools/index.html');
+            // For assets, continue with normal behavior
+            return fetch(event.request);
           })
       );
     }
@@ -102,4 +105,11 @@ self.addEventListener('activate', (event) => {
       );
     })
   );
+});
+
+// Handle messages from clients
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
