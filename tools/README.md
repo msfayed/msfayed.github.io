@@ -13,6 +13,14 @@ This repository contains standalone single-page applications. Each application m
 - Make every change in a way that preserves the standalone, self-contained nature of the application.
 - Add an "All tools" link at the top of each tool page pointing to `index.html`; the tools index itself does not need a self-link.
 
+## Offline installation
+
+The optional PWA layer uses `sw.js` to download the tools index, every local tool page, the manifest, and both app icons during service worker installation. Installation fails if any download fails, so a partially downloaded update cannot replace the working offline app. The initial download requires internet access; after the worker activates, every included tool works offline even if it has never been opened before.
+
+Precached pages and assets are served directly from the current version's cache, including `/tools/` and tool URLs with query strings. Excalidraw is an external link and is not included in the offline app.
+
+When adding a tool, include its path in `TOOL_PAGES` in `sw.js`. Bump `CACHE_NAME` whenever a cached page or asset changes so the updated app is downloaded in full before activation. PWA support does not change the requirement that each tool's application code remains self-contained.
+
 ## Styling and visual consistency
 
 Use the same visual foundation for every new page so the tools feel like one collection:
