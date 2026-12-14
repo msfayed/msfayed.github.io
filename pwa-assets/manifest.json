@@ -1,0 +1,21 @@
+{
+  "name": "Web Tools PWA",
+  "short_name": "WebTools",
+  "description": "Progressive Web Apps for web tools",
+  "start_url": "/tools/index.html",
+  "display": "standalone",
+  "background_color": "#f5f4f0",
+  "theme_color": "#3559e8",
+  "icons": [
+    {
+      "src": "/pwa-assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/pwa-assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
