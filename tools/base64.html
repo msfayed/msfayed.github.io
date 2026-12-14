@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f4f0">
-  <link rel="manifest" href="/pwa-assets/manifest.json">
-  <link rel="icon" href="/pwa-assets/icon-192.png" type="image/png">
-  <link rel="apple-touch-icon" href="/pwa-assets/icon-192.png">
+  <link rel="manifest" href="pwa-assets/manifest.json">
+  <link rel="icon" href="pwa-assets/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="pwa-assets/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Web Tools">
@@ -324,7 +324,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/pwa-assets/sw.js').then(registration => {
+        navigator.serviceWorker.register('pwa-assets/sw.js').then(registration => {
           console.log('SW registered: ', registration);
         }).catch(error => {
           console.log('SW registration failed: ', error);
