@@ -3,11 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#3559e8">
+  <link rel="manifest" href="pwa-assets/manifest.json">
+  <link rel="icon" href="pwa-assets/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="pwa-assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Grade 6 Math">
+  <script defer src="pwa.js"></script>
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="sticker">
   <title>Grade 6 Math Practice</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <link href="pwa-assets/fonts.css" rel="stylesheet">
+  <script src="pwa-assets/lucide.min.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -1035,6 +1043,10 @@
 </head>
 <body>
   <main class="page-grid">
+    <div data-pwa-only>
+      <a href="index.html">All topics</a>
+      <p id="offline-status" role="status" aria-live="polite"></p>
+    </div>
     <!-- Hero & Scorecard -->
     <header class="hero-panel">
       <div class="hero-top">
@@ -1051,10 +1063,6 @@
         </div>
 
         <div class="utility-actions">
-          <button type="button" class="btn btn-primary" id="btn-download-html" onclick="downloadOfflineHtml()">
-            <i data-lucide="download" aria-hidden="true"></i>
-            <span>Download Offline App (.html)</span>
-          </button>
           <button type="button" class="btn btn-secondary" id="btn-export-report" onclick="exportProgressReport()">
             <i data-lucide="file-text" aria-hidden="true"></i>
             <span>Export Score &amp; Key (.txt)</span>
@@ -3185,32 +3193,6 @@
       } else {
         triggerBlobDownload(content, `text/plain`, `grade6-algebra-balance-report.txt`);
         showToast(`Downloaded grade6-algebra-balance-report.txt!`);
-      }
-    }
-
-    function downloadOfflineHtml() {
-      const clone = document.documentElement.cloneNode(true);
-      const toastEl = clone.querySelector(`#utility-toast`);
-      if (toastEl) {
-        toastEl.textContent = ``;
-        toastEl.classList.remove(`visible`);
-      }
-      const htmlString = `<!DOCTYPE html>\n` + clone.outerHTML;
-      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
-        window.notebookAppApi.triggerFileDownload({
-          content: htmlString,
-          contentType: `text/html`,
-          encoding: `UTF-8`,
-          filename: `grade6-algebra-balance-studio.html`
-        });
-        showToast(`Offline HTML app downloaded! Open it anytime in any web browser — no internet required.`);
-        return;
-      }
-      const triggered = triggerBlobDownload(htmlString, `text/html;charset=utf-8`, `grade6-algebra-balance-studio.html`);
-      if (triggered) {
-        showToast(`Offline HTML app downloaded! Open it anytime in any web browser — no internet required.`);
-      } else {
-        showToast(`Your browser restricted direct HTML download here. Use "Export Score & Key (.txt)" or Save Page As (Ctrl/Cmd+S).`);
       }
     }
 

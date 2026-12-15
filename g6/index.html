@@ -4,7 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f4f0">
-  <title>Web Tools</title>
+  <link rel="manifest" href="pwa-assets/manifest.json">
+  <link rel="icon" href="pwa-assets/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="pwa-assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Grade 6 Math">
+  <script defer src="pwa.js"></script>
+  <title>Grade 6 Math</title>
   <style>
     :root {
       color-scheme: light;
@@ -167,6 +174,7 @@
 <body>
   <main class="page">
     <p class="eyebrow">Math Practice</p>
+    <p id="offline-status" role="status" aria-live="polite"></p>
     <h1>Grade 6 Math</h1>
     <br/>
     <nav aria-label="Available Topics">
