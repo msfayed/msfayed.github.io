@@ -1,4 +1,4 @@
-const CACHE_NAME = 'web-tools-pwa-v3';
+const CACHE_NAME = 'web-tools-pwa-v4';
 const TOOL_PAGES = [
   '/tools/index.html',
   '/tools/base64.html',

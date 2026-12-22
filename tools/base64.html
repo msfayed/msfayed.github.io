@@ -242,7 +242,7 @@
       }
       function toBase64(bytes) { return btoa(fromCodeUnits(bytes)); }
       function fromBase64(text) {
-        const compact = text.replace(/[ \t\r\n\f]/g, "");
+        const compact = text.replace(/\s/g, "");
         if (!/^[A-Za-z0-9+/]*={0,2}$/.test(compact) ||
             compact.length % 4 === 1 ||
             (compact.includes("=") && compact.length % 4 !== 0)) {
