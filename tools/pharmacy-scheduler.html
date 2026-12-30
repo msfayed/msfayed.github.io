@@ -366,7 +366,7 @@
             </div>
 
             <h2 style="margin-top: 16px;">👥 Staff Management</h2>
-            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Weekly targets are actual working hours, including in weeks with vacation. Staff can work up to 8 hours per calendar day and may have split shifts; overnight hours count on the day worked.</p>
+            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Weekly targets must be multiples of 8 hours, including in weeks with vacation. Each staff member works one continuous 8-hour shift per working day. Shifts must fit within a calendar day, including when opening hours continue overnight.</p>
             <div class="form-row">
                 <div class="form-group" style="flex: 2; min-width: 200px;">
                     <label>Name</label>
@@ -374,7 +374,7 @@
                 </div>
                 <div class="form-group" style="min-width: 120px;">
                     <label>Hours/Week (exact)</label>
-                    <input type="number" id="staffHours" value="40" min="0" max="80" step="1">
+                    <input type="number" id="staffHours" value="40" min="0" max="56" step="8">
                 </div>
                 <button class="btn-primary" onclick="addStaff()">➕ Add Staff</button>
             </div>
@@ -519,8 +519,8 @@
             const hours = Number(hoursInput.value);
 
             if (!name) { alert('Please enter a staff member name.'); return; }
-            if (hoursInput.value === '' || !Number.isInteger(hours) || hours < 0 || hours > 80) {
-                alert('Please enter a whole number of hours between 0 and 80.');
+            if (hoursInput.value === '' || !Number.isInteger(hours) || hours < 0 || hours > 56 || hours % 8 !== 0) {
+                alert('Please enter a multiple of 8 hours between 0 and 56.');
                 return;
             }
 
@@ -642,7 +642,7 @@
             const source = node();
             const sink = node();
             const staffNodes = staffList.map(() => node());
-            const targets = staffList.map((staff, i) => edge(source, staffNodes[i], staff.hours * 60));
+            const targets = staffList.map((staff, i) => edge(source, staffNodes[i], staff.hours / 8));
             const days = dayNames.map((name, day) => {
                 const date = new Date(weekStart);
                 date.setDate(date.getDate() + day);
@@ -655,18 +655,27 @@
             const coverageEdges = [];
             days.forEach(day => {
                 day.intervals.forEach(interval => {
-                    coverageEdges.push({ interval, edge: edge(interval.node, sink, interval.end - interval.start) });
+                    coverageEdges.push({ interval, edge: edge(interval.node, sink, Math.ceil((interval.end - interval.start) / 480)) });
                 });
             });
             staffList.forEach((staff, i) => {
-                days.forEach(day => {
-                    if ((vacationMap[i] || []).includes(day.dateStr)) return;
-                    const dayNode = node();
-                    edge(staffNodes[i], dayNode, 8 * 60);
-                    day.intervals.forEach(interval => {
-                        const assignment = edge(dayNode, interval.node, interval.end - interval.start);
-                        interval.assignments.push({ staff: i, edge: assignment });
+                const available = days.map(day => {
+                    if ((vacationMap[i] || []).includes(day.dateStr)) return [];
+                    return day.intervals.filter(interval => interval.end - interval.start >= 480)
+                        .sort((a, b) => (b.end - b.start) - (a.end - a.start));
+                });
+                available.forEach(intervals => {
+                    if (!intervals.length) return;
+                    let chosen = intervals[0];
+                    intervals.slice(1).forEach(interval => {
+                        const uncovered = candidate => (candidate.end - candidate.start) - (candidate.claimed || 0);
+                        if (uncovered(interval) > uncovered(chosen)) chosen = interval;
                     });
+                    if (staff.hours > 0) chosen.claimed = (chosen.claimed || 0) + 480;
+                    const dayNode = node();
+                    edge(staffNodes[i], dayNode, 1);
+                    const assignment = edge(dayNode, chosen.node, 1);
+                    chosen.assignments.push({ staff: i, edge: assignment });
                 });
             });
 
@@ -699,14 +708,14 @@
                 }
             }
 
-            // Cover as much open time as possible before allowing overlapping shifts.
+            // Prioritize coverage before allowing overlapping shifts.
             augment();
-            coverageEdges.forEach(({ interval, edge: connection }) => {
-                connection.capacity += (interval.end - interval.start) * Math.max(0, staffList.length - 1);
+            coverageEdges.forEach(({ edge: connection }) => {
+                connection.capacity += Math.max(0, staffList.length - connection.initial);
             });
             augment();
 
-            const shortfalls = targets.map(connection => connection.capacity);
+            const shortfalls = targets.map(connection => connection.capacity * 480);
             if (shortfalls.some(minutes => minutes > 0)) return { days, shortfalls };
 
             const totals = staffList.map(() => 0);
@@ -717,14 +726,12 @@
                     const length = interval.end - interval.start;
                     let allocated = 0;
                     interval.assignments.forEach(assignment => {
-                        let minutes = assignment.edge.initial - assignment.edge.capacity;
+                        const minutes = (assignment.edge.initial - assignment.edge.capacity) * 480;
                         totals[assignment.staff] += minutes;
-                        while (minutes > 0) {
-                            const start = interval.start + allocated % length;
-                            const duration = Math.min(minutes, interval.end - start);
-                            day.shifts.push({ staff: assignment.staff, start, end: start + duration });
-                            allocated += duration;
-                            minutes -= duration;
+                        if (minutes > 0) {
+                            const start = Math.min(interval.start + allocated, interval.end - minutes);
+                            day.shifts.push({ staff: assignment.staff, start, end: start + minutes });
+                            allocated += minutes;
                         }
                     });
                     day.uncovered += Math.max(0, length - allocated);
@@ -765,7 +772,7 @@
                     const details = result.shortfalls.map((minutes, i) => minutes
                         ? `${escapeHtml(staffList[i].name)}: ${formatMinutes(minutes)} short`
                         : '').filter(Boolean).join(', ');
-                    html += `<div class="hours-info" role="alert"><strong>Unable to meet weekly targets.</strong>${details}. Adjust opening hours, vacation, or targets; staff can work at most 8 hours per day.</div></div>`;
+                    html += `<div class="hours-info" role="alert"><strong>Unable to meet weekly targets.</strong>${details}. Adjust opening hours, vacation, or targets; each working day requires one continuous 8-hour shift.</div></div>`;
                     continue;
                 }
                 const gaps = result.days.map((day, i) => day.uncovered
