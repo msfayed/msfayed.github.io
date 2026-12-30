@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy Shift Scheduler</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --text-light: #64748b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 { text-align: center; font-size: 2rem; }
+        header p { text-align: center; opacity: 0.9; margin-top: 5px; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 16px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        input, select {
+            padding: 10px 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #15803d; }
+
+        .btn-danger { background: var(--danger); color: white; padding: 6px 12px; font-size: 0.8rem; }
+        .btn-danger:hover { background: #b91c1c; }
+
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-warning:hover { background: #d97706; }
+
+        .staff-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        .staff-table th, .staff-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .staff-table th {
+            background: #f1f5f9;
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .staff-table tr:hover { background: #f8fafc; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin: 2px;
+        }
+
+        .badge-blue { background: #dbeafe; color: var(--primary); }
+        .badge-red { background: #fee2e2; color: var(--danger); }
+        .badge-green { background: #dcfce7; color: var(--success); }
+        .badge-yellow { background: #fef3c7; color: #92400e; }
+
+        .shift-grid { display: grid; gap: 16px; margin-top: 16px; }
+
+        .week-card { border: 2px solid var(--border); border-radius: 12px; overflow: hidden; }
+
+        .week-header {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            padding: 16px 20px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; background: var(--border); }
+
+        .day-cell {
+            background: white;
+            padding: 8px;
+            min-height: 100px;
+        }
+
+        .day-header {
+            font-weight: 700;
+            text-align: center;
+            padding: 6px;
+            background: #f8fafc;
+            border-bottom: 2px solid var(--border);
+            margin: -8px -8px 8px -8px;
+        }
+
+        .day-header.weekend { color: var(--danger); }
+
+        .shift-item {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .shift-item { background: #f1f5f9; border-left: 3px solid var(--primary); }
+
+        .vacation-item {
+            padding: 4px 8px;
+            background: #fee2e2;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: var(--danger);
+            margin-bottom: 4px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            padding: 12px 20px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .stats-bar span { color: var(--text-light); }
+        .stats-bar strong { color: var(--primary-dark); }
+
+        .config-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .open-hours-config {
+            container-type: inline-size;
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .open-hours-config h4 { margin-bottom: 12px; font-size: 0.95rem; color: var(--primary-dark); }
+
+        .day-hours-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .day-hours-row > label {
+            min-width: 90px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .day-hours-row input[type="time"] {
+            width: 8.5rem;
+            max-width: 100%;
+            padding: 6px 8px;
+            font-size: 0.85rem;
+        }
+
+        .closed-toggle {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 8px;
+            font-weight: 600;
+        }
+
+        @container (max-width: 32rem) {
+            .day-hours-row > label { flex: 1; }
+            .closed-toggle { order: 1; }
+            .day-hours-row::after { content: ""; order: 2; width: 100%; }
+            .day-hours-row > input, .day-hours-row > span { order: 3; }
+        }
+
+        .closed-toggle input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .legend {
+            display: flex;
+            gap: 16px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+
+        .legend-color { width: 20px; height: 14px; border-radius: 3px; background: #f1f5f9; border-left: 3px solid var(--primary); }
+
+        @media print {
+            header, .card:not(.schedule-card), button, .no-print { display: none !important; }
+            .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+            body { background: white; }
+        }
+
+        @media (max-width: 768px) {
+            .week-grid { grid-template-columns: repeat(3, 1fr); }
+            .form-row { flex-direction: column; align-items: stretch; }
+            .staff-table { display: block; overflow-x: auto; }
+        }
+
+        .empty-state { text-align: center; padding: 40px; color: var(--text-light); }
+
+        .progress-bar { width: 60px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--success); transition: width 0.3s; }
+        .progress-fill.warning { background: var(--warning); }
+        .progress-fill.danger { background: var(--danger); }
+
+        .vacation-list { max-height: 100px; overflow-y: auto; }
+
+        .open-hours-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .hours-info {
+            background: #dbeafe;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            color: var(--primary-dark);
+        }
+
+        .hours-info strong { display: block; margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🏥 Pharmacy Shift Scheduler</h1>
+            <p>Set your pharmacy's open hours and generate shift schedules — staff work exactly their target weekly hours</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Configuration -->
+        <div class="card no-print">
+            <h2>⚙️ Schedule Configuration</h2>
+            <div class="config-section">
+                <div class="form-group">
+                    <label>Start Date (Monday)</label>
+                    <input type="date" id="startDate" onchange="invalidateSchedule()">
+                </div>
+                <div class="form-group">
+                    <label>Number of Weeks</label>
+                    <select id="numWeeks" onchange="invalidateSchedule()">
+                        <option value="2">2 weeks</option>
+                        <option value="3" selected>3 weeks</option>
+                        <option value="4">4 weeks</option>
+                        <option value="5">5 weeks</option>
+                        <option value="6">6 weeks</option>
+                    </select>
+                </div>
+            </div>
+
+            <h2 style="margin-top: 16px;">🕐 Pharmacy Open Hours (per day)</h2>
+            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Set the hours your pharmacy is open each day. Check "Closed" for days you're not operating. Overnight hours continue into the following day.</p>
+
+            <div class="open-hours-config">
+                <h4>Weekly Schedule</h4>
+                <div class="open-hours-grid" id="openHoursGrid">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+
+            <h2 style="margin-top: 16px;">👥 Staff Management</h2>
+            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Weekly targets are actual working hours, including in weeks with vacation. Staff can work up to 8 hours per calendar day and may have split shifts; overnight hours count on the day worked.</p>
+            <div class="form-row">
+                <div class="form-group" style="flex: 2; min-width: 200px;">
+                    <label>Name</label>
+                    <input type="text" id="staffName" placeholder="e.g., John Smith">
+                </div>
+                <div class="form-group" style="min-width: 120px;">
+                    <label>Hours/Week (exact)</label>
+                    <input type="number" id="staffHours" value="40" min="0" max="80" step="1">
+                </div>
+                <button class="btn-primary" onclick="addStaff()">➕ Add Staff</button>
+            </div>
+
+            <!-- Vacation config per staff -->
+            <div style="margin-top: 12px;">
+                <label style="font-size: 0.85rem; color: var(--text-light); font-weight: 600;">Quick Vacation Setup:</label>
+                <div class="form-row" style="margin-top: 4px;">
+                    <div class="form-group">
+                        <label>Select Staff</label>
+                        <select id="vacationStaffSelect"><option value="">-- Choose --</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Vacation Date</label>
+                        <input type="date" id="vacationDate">
+                    </div>
+                    <button class="btn-warning" onclick="addVacation()">📅 Add Vacation Day</button>
+                </div>
+            </div>
+
+            <table class="staff-table" id="staffTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Target Hours/Week</th>
+                        <th>Vacation Days</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="staffTableBody">
+                    <tr><td colspan="4" class="empty-state">No staff added yet. Add your pharmacy team above.</td></tr>
+                </tbody>
+            </table>
+
+            <div style="margin-top: 20px; text-align: center;">
+                <button class="btn-success" onclick="generateSchedule()" style="font-size: 1.1rem; padding: 14px 40px;">
+                    📋 Generate Schedule
+                </button>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-item"><div class="legend-color"></div> Shift Assignment</div>
+            <div class="legend-item"><div class="legend-color" style="background: #fee2e2;"></div> Vacation Day</div>
+        </div>
+
+        <!-- Schedule Output -->
+        <div id="scheduleOutput"></div>
+    </div>
+
+    <script>
+        let staffList = [];
+        let vacationMap = {}; // { staffIndex: [dateStrings] }
+
+        const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        let openHours = {
+            0: { start: '08:00', end: '21:00', closed: false },
+            1: { start: '08:00', end: '21:00', closed: false },
+            2: { start: '08:00', end: '21:00', closed: false },
+            3: { start: '08:00', end: '21:00', closed: false },
+            4: { start: '08:00', end: '21:00', closed: false },
+            5: { start: '09:00', end: '18:00', closed: false },
+            6: { start: '', end: '', closed: true }
+        };
+
+        function setDefaultDate() {
+            const today = new Date();
+            const dayOfWeek = today.getDay();
+            const daysUntilMonday = (8 - dayOfWeek) % 7 || 7;
+            const nextMonday = new Date(today);
+            nextMonday.setDate(today.getDate() + daysUntilMonday);
+            document.getElementById('startDate').value = formatDate(nextMonday);
+        }
+
+        function formatDate(date) {
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[char]);
+        }
+
+        function invalidateSchedule() {
+            document.getElementById('scheduleOutput').innerHTML = '';
+        }
+
+        function buildOpenHoursGrid() {
+            const grid = document.getElementById('openHoursGrid');
+            grid.innerHTML = dayNames.map((day, idx) => `
+                <div class="day-hours-row">
+                    <label>${day}</label>
+                    <input type="time" id="start_${idx}" value="${openHours[idx].start}" ${openHours[idx].closed ? 'disabled' : ''} onchange="openHours[${idx}].start = this.value; invalidateSchedule()">
+                    <span style="color: var(--text-light);">to</span>
+                    <input type="time" id="end_${idx}" value="${openHours[idx].end}" ${openHours[idx].closed ? 'disabled' : ''} onchange="openHours[${idx}].end = this.value; invalidateSchedule()">
+                    <div class="closed-toggle">
+                        <input type="checkbox" id="closed_${idx}" ${openHours[idx].closed ? 'checked' : ''} onchange="toggleClosed(${idx})">
+                        <label for="closed_${idx}" style="font-size: 0.8rem; cursor: pointer;">Closed</label>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleClosed(dayIdx) {
+            invalidateSchedule();
+            const closed = document.getElementById(`closed_${dayIdx}`).checked;
+            openHours[dayIdx].closed = closed;
+
+            if (closed) {
+                document.getElementById(`start_${dayIdx}`).disabled = true;
+                document.getElementById(`end_${dayIdx}`).disabled = true;
+                openHours[dayIdx].start = '';
+                openHours[dayIdx].end = '';
+            } else {
+                document.getElementById(`start_${dayIdx}`).disabled = false;
+                document.getElementById(`end_${dayIdx}`).disabled = false;
+                openHours[dayIdx].start = document.getElementById(`start_${dayIdx}`).value || '08:00';
+                openHours[dayIdx].end = document.getElementById(`end_${dayIdx}`).value || '21:00';
+                document.getElementById(`start_${dayIdx}`).value = openHours[dayIdx].start;
+                document.getElementById(`end_${dayIdx}`).value = openHours[dayIdx].end;
+            }
+        }
+
+        function getOpenHoursForDay(dayOfWeek) {
+            const day = openHours[dayOfWeek];
+            if (day.closed || !day.start || !day.end) return null;
+
+            const [sh, sm] = day.start.split(':').map(Number);
+            const [eh, em] = day.end.split(':').map(Number);
+            let duration = eh * 60 + em - sh * 60 - sm;
+            if (duration < 0) duration += 24 * 60; // overnight
+
+            return { start: day.start, end: day.end, hours: duration / 60 };
+        }
+
+        function addStaff() {
+            const nameInput = document.getElementById('staffName');
+            const hoursInput = document.getElementById('staffHours');
+            const name = nameInput.value.trim();
+            const hours = Number(hoursInput.value);
+
+            if (!name) { alert('Please enter a staff member name.'); return; }
+            if (hoursInput.value === '' || !Number.isInteger(hours) || hours < 0 || hours > 80) {
+                alert('Please enter a whole number of hours between 0 and 80.');
+                return;
+            }
+
+            staffList.push({ name, hours });
+            vacationMap[staffList.length - 1] = [];
+            nameInput.value = '';
+            updateStaffTable();
+            updateVacationSelect();
+        }
+
+        function removeStaff(index) {
+            if (confirm(`Remove ${staffList[index].name} from the schedule?`)) {
+                staffList.splice(index, 1);
+                const newMap = {};
+                Object.keys(vacationMap).forEach(key => {
+                    const k = parseInt(key);
+                    if (k < index) newMap[k] = vacationMap[k];
+                    else if (k > index) newMap[k - 1] = vacationMap[k];
+                });
+                vacationMap = newMap;
+                updateStaffTable();
+                updateVacationSelect();
+            }
+        }
+
+        function addVacation() {
+            const staffIdx = document.getElementById('vacationStaffSelect').value;
+            const dateVal = document.getElementById('vacationDate').value;
+
+            if (staffIdx === '' || !dateVal) { alert('Please select a staff member and a date.'); return; }
+
+            const idx = parseInt(staffIdx);
+            if (!vacationMap[idx]) vacationMap[idx] = [];
+            if (!vacationMap[idx].includes(dateVal)) {
+                vacationMap[idx].push(dateVal);
+                vacationMap[idx].sort();
+            }
+            updateStaffTable();
+        }
+
+        function removeVacation(staffIdx, dateStr) {
+            vacationMap[staffIdx] = vacationMap[staffIdx].filter(d => d !== dateStr);
+            updateStaffTable();
+        }
+
+        function updateVacationSelect() {
+            const select = document.getElementById('vacationStaffSelect');
+            select.innerHTML = '<option value="">-- Choose --</option>';
+            staffList.forEach((s, i) => {
+                select.innerHTML += `<option value="${i}">${escapeHtml(s.name)}</option>`;
+            });
+        }
+
+        function updateStaffTable() {
+            invalidateSchedule();
+            const tbody = document.getElementById('staffTableBody');
+            if (staffList.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No staff added yet. Add your pharmacy team above.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = staffList.map((s, i) => `
+                <tr>
+                    <td><strong>${escapeHtml(s.name)}</strong></td>
+                    <td>${s.hours}h</td>
+                    <td class="vacation-list">
+                        ${vacationMap[i] && vacationMap[i].length > 0
+                            ? vacationMap[i].map(d => `<span class="badge badge-red">${d} <button class="btn-danger" onclick="removeVacation(${i}, '${d}')" style="padding:1px 6px;font-size:0.7rem;" aria-label="Remove vacation on ${d}">✕</button></span>`).join('')
+                            : '<span style="color: var(--text-light); font-size: 0.85rem;">None</span>'}
+                    </td>
+                    <td><button class="btn-danger" onclick="removeStaff(${i})">Remove</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function formatMinutes(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const remainder = minutes % 60;
+            return `${hours}h${remainder ? ` ${remainder}m` : ''}`;
+        }
+
+        function formatTime(minutes) {
+            return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+        }
+
+        function intervalsForDay(day) {
+            const intervals = [];
+            const previous = getOpenHoursForDay((day + 6) % 7);
+            const current = getOpenHoursForDay(day);
+            const toMinutes = time => {
+                const [hours, minutes] = time.split(':').map(Number);
+                return hours * 60 + minutes;
+            };
+            if (previous && toMinutes(previous.end) < toMinutes(previous.start)) {
+                intervals.push({ start: 0, end: toMinutes(previous.end) });
+            }
+            if (current) {
+                const start = toMinutes(current.start);
+                intervals.push({ start, end: Math.min(1440, start + current.hours * 60) });
+            }
+            return intervals.filter(interval => interval.end > interval.start).reduce((merged, interval) => {
+                const last = merged[merged.length - 1];
+                if (last && interval.start <= last.end) last.end = Math.max(last.end, interval.end);
+                else merged.push(interval);
+                return merged;
+            }, []);
+        }
+
+        function scheduleWeek(weekStart) {
+            const graph = [];
+            const node = () => { graph.push([]); return graph.length - 1; };
+            const edge = (from, to, capacity) => {
+                const forward = { to, capacity, reverse: graph[to].length, initial: capacity };
+                const backward = { to: from, capacity: 0, reverse: graph[from].length, initial: 0 };
+                graph[from].push(forward);
+                graph[to].push(backward);
+                return forward;
+            };
+            const source = node();
+            const sink = node();
+            const staffNodes = staffList.map(() => node());
+            const targets = staffList.map((staff, i) => edge(source, staffNodes[i], staff.hours * 60));
+            const days = dayNames.map((name, day) => {
+                const date = new Date(weekStart);
+                date.setDate(date.getDate() + day);
+                return {
+                    date,
+                    dateStr: formatDate(date),
+                    intervals: intervalsForDay(day).map(interval => ({ ...interval, node: node(), assignments: [] }))
+                };
+            });
+            const coverageEdges = [];
+            days.forEach(day => {
+                day.intervals.forEach(interval => {
+                    coverageEdges.push({ interval, edge: edge(interval.node, sink, interval.end - interval.start) });
+                });
+            });
+            staffList.forEach((staff, i) => {
+                days.forEach(day => {
+                    if ((vacationMap[i] || []).includes(day.dateStr)) return;
+                    const dayNode = node();
+                    edge(staffNodes[i], dayNode, 8 * 60);
+                    day.intervals.forEach(interval => {
+                        const assignment = edge(dayNode, interval.node, interval.end - interval.start);
+                        interval.assignments.push({ staff: i, edge: assignment });
+                    });
+                });
+            });
+
+            function augment() {
+                while (true) {
+                    const parent = Array(graph.length).fill(null);
+                    const queue = [source];
+                    parent[source] = { from: source };
+                    for (let q = 0; q < queue.length && !parent[sink]; q++) {
+                        const from = queue[q];
+                        graph[from].forEach((connection, index) => {
+                            if (connection.capacity > 0 && !parent[connection.to]) {
+                                parent[connection.to] = { from, index };
+                                queue.push(connection.to);
+                            }
+                        });
+                    }
+                    if (!parent[sink]) return;
+                    let amount = Infinity;
+                    for (let at = sink; at !== source; at = parent[at].from) {
+                        const { from, index } = parent[at];
+                        amount = Math.min(amount, graph[from][index].capacity);
+                    }
+                    for (let at = sink; at !== source; at = parent[at].from) {
+                        const { from, index } = parent[at];
+                        const connection = graph[from][index];
+                        connection.capacity -= amount;
+                        graph[at][connection.reverse].capacity += amount;
+                    }
+                }
+            }
+
+            // Cover as much open time as possible before allowing overlapping shifts.
+            augment();
+            coverageEdges.forEach(({ interval, edge: connection }) => {
+                connection.capacity += (interval.end - interval.start) * Math.max(0, staffList.length - 1);
+            });
+            augment();
+
+            const shortfalls = targets.map(connection => connection.capacity);
+            if (shortfalls.some(minutes => minutes > 0)) return { days, shortfalls };
+
+            const totals = staffList.map(() => 0);
+            days.forEach(day => {
+                day.shifts = [];
+                day.uncovered = 0;
+                day.intervals.forEach(interval => {
+                    const length = interval.end - interval.start;
+                    let allocated = 0;
+                    interval.assignments.forEach(assignment => {
+                        let minutes = assignment.edge.initial - assignment.edge.capacity;
+                        totals[assignment.staff] += minutes;
+                        while (minutes > 0) {
+                            const start = interval.start + allocated % length;
+                            const duration = Math.min(minutes, interval.end - start);
+                            day.shifts.push({ staff: assignment.staff, start, end: start + duration });
+                            allocated += duration;
+                            minutes -= duration;
+                        }
+                    });
+                    day.uncovered += Math.max(0, length - allocated);
+                });
+                day.shifts.sort((a, b) => a.start - b.start || a.staff - b.staff);
+            });
+            return { days, shortfalls, totals };
+        }
+
+        function generateSchedule() {
+            const output = document.getElementById('scheduleOutput');
+            output.innerHTML = '';
+            if (staffList.length === 0) { alert('Please add at least one staff member.'); return; }
+            const startValue = document.getElementById('startDate').value;
+            if (!startValue) { alert('Please select a Monday start date.'); return; }
+            const [year, month, day] = startValue.split('-').map(Number);
+            const startDate = new Date(year, month - 1, day);
+            if (formatDate(startDate) !== startValue || startDate.getDay() !== 1) {
+                alert('Please select a Monday start date.');
+                return;
+            }
+            for (let d = 0; d < 7; d++) {
+                const hours = getOpenHoursForDay(d);
+                if (!openHours[d].closed && (!hours || hours.hours === 0)) {
+                    alert(`Please enter valid, different opening and closing times for ${dayNames[d]}.`);
+                    return;
+                }
+            }
+            const numWeeks = Number(document.getElementById('numWeeks').value);
+            let html = '';
+            for (let w = 0; w < numWeeks; w++) {
+                const weekStart = new Date(startDate);
+                weekStart.setDate(weekStart.getDate() + w * 7);
+                const result = scheduleWeek(weekStart);
+                const weekEnd = result.days[6].date;
+                html += `<div class="card schedule-card"><h2>📅 Week ${w + 1}: ${formatDate(weekStart)} - ${formatDate(weekEnd)}</h2>`;
+                if (result.shortfalls.some(minutes => minutes > 0)) {
+                    const details = result.shortfalls.map((minutes, i) => minutes
+                        ? `${escapeHtml(staffList[i].name)}: ${formatMinutes(minutes)} short`
+                        : '').filter(Boolean).join(', ');
+                    html += `<div class="hours-info" role="alert"><strong>Unable to meet weekly targets.</strong>${details}. Adjust opening hours, vacation, or targets; staff can work at most 8 hours per day.</div></div>`;
+                    continue;
+                }
+                const gaps = result.days.map((day, i) => day.uncovered
+                    ? `${dayNames[i]}: ${formatMinutes(day.uncovered)}` : '').filter(Boolean);
+                if (gaps.length) {
+                    html += `<div class="hours-info" role="alert"><strong>Opening hours are not fully covered.</strong>Uncovered: ${gaps.join(', ')}.</div>`;
+                }
+                html += `<div class="shift-grid"><div class="week-card"><div class="week-header">Week ${w + 1} Schedule</div><div class="week-grid">`;
+                result.days.forEach((day, d) => {
+                    html += `<div class="day-cell"><div class="day-header ${d >= 5 ? 'weekend' : ''}">${dayNames[d]}<br><small>${day.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></div>`;
+                    if (!day.intervals.length) html += `<div style="text-align: center; padding: 20px; color: var(--text-light); font-size: 0.9rem;">🔒 Closed</div>`;
+                    day.shifts.forEach(shift => {
+                        html += `<div class="shift-item"><span>${escapeHtml(staffList[shift.staff].name)}</span><small>${formatTime(shift.start)}-${formatTime(shift.end)}</small></div>`;
+                    });
+                    staffList.forEach((staff, i) => {
+                        if ((vacationMap[i] || []).includes(day.dateStr)) html += `<div class="vacation-item">🏖️ ${escapeHtml(staff.name)}</div>`;
+                    });
+                    const off = staffList.filter((staff, i) => !day.shifts.some(shift => shift.staff === i) && !(vacationMap[i] || []).includes(day.dateStr));
+                    if (off.length) html += `<div style="margin-top: 4px; font-size: 0.75rem; color: var(--text-light);">Off: ${off.map(staff => escapeHtml(staff.name)).join(', ')}</div>`;
+                    html += `</div>`;
+                });
+                html += `</div><div class="stats-bar">`;
+                staffList.forEach((staff, i) => {
+                    html += `<div><span>${escapeHtml(staff.name)}:</span> <strong>${formatMinutes(result.totals[i])} / ${formatMinutes(staff.hours * 60)}</strong></div>`;
+                });
+                html += `</div></div></div></div>`;
+            }
+            output.innerHTML = html;
+        }
+
+        // Initialize
+        setDefaultDate();
+        buildOpenHoursGrid();
+    </script>
+</body>
+</html>
