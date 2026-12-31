@@ -373,7 +373,7 @@
                 </div>
             </div>
             <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                <input type="checkbox" id="rotateWeekends" onchange="invalidateSchedule()">
+                <input type="checkbox" id="rotateWeekends" checked onchange="invalidateSchedule()">
                 Rotate one staff member across Friday, Saturday and Sunday
             </label>
             <p style="font-size: 0.85rem; color: var(--text-light); margin: 4px 0 12px;">When enabled, the weekend person works up to the last 8 opening hours on Friday and covers Saturday and Sunday. Other staff can also work Friday. Each generated schedule starts with the first eligible person and rotates in list order; unavailable staff are skipped with a note, and the same person cannot cover consecutive weekends.</p>
@@ -389,7 +389,7 @@
             </div>
 
             <h2 style="margin-top: 16px;">👥 Staff Management</h2>
-            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Weekly hours are maximums, including in weeks with vacation. Staff work at most one continuous shift per day, normally up to 8 hours. With weekend rotation enabled, Saturday and Sunday shifts cover the full opening hours and may exceed 8 hours. Shifts must fit within a calendar day, including when opening hours continue overnight.</p>
+            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Weekly hours are maximums, including in weeks with vacation. Staff work at most one continuous shift per day. Regular shifts can be shorter than the preferred 8 hours to improve coverage. With weekend rotation enabled, Saturday and Sunday shifts cover the full opening hours and may exceed 8 hours. Shifts must fit within a calendar day, including when opening hours continue overnight.</p>
             <div class="form-row">
                 <div class="form-group" style="flex: 2; min-width: 200px;">
                     <label>Name</label>
@@ -454,20 +454,21 @@
             <h3>Schedule and opening hours</h3>
             <ul>
                 <li>Choose a Monday start date and generate 2 to 6 weeks. The weekly opening hours repeat for each week.</li>
-                <li>Mark days closed or enter different opening and closing times. A closing time earlier than the opening time continues into the next calendar day.</li>
+                <li>By default, the pharmacy is open from 9:00 AM to 8:00 PM every day. Mark days closed or enter different opening and closing times. A closing time earlier than the opening time continues into the next calendar day.</li>
                 <li>Shifts are scheduled only during opening hours and cannot cross midnight. Overnight opening hours are split between calendar days.</li>
             </ul>
 
             <h3>Staff and shifts</h3>
             <ul>
                 <li>Add at least one staff member with a weekly maximum from 0 to 80 hours, in whole-minute increments. Assigned hours never exceed that maximum; reaching it is not guaranteed.</li>
-                <li>Each person can have at most one continuous shift per calendar day. Regular shifts are at most 8 hours; the scheduler prefers full 8-hour shifts and can assign shorter shifts.</li>
+                <li>Each person can have at most one continuous shift per calendar day. Regular shifts are at most 8 hours, but 8 hours is preferred rather than fixed; shorter shifts can improve coverage.</li>
+                <li>After initial assignments, the scheduler can shorten an overlapping shift and move those hours to another available day, without losing existing coverage or changing weekly hours. It does not move the assigned weekend shifts.</li>
                 <li>Vacation makes a person unavailable for the selected calendar day. It does not reduce their weekly maximum.</li>
             </ul>
 
             <h3>Optional weekend rotation</h3>
             <ul>
-                <li>When disabled, any available staff member can be assigned a regular shift on any open day.</li>
+                <li>Rotation is enabled by default. When disabled, any available staff member can be assigned a regular shift on any open day.</li>
                 <li>When enabled, the weekend person works the last 8 hours on Friday, or the whole opening period if it is shorter. Other staff may also work Friday. The weekend person covers all opening hours on Saturday and Sunday; other staff do not work those days.</li>
                 <li>Days with no opening hours need no shift; overnight hours can carry into a day marked closed. Each open weekend day must have one continuous opening period within that calendar day.</li>
                 <li>Weekend shifts are assigned first. Saturday and Sunday shifts may exceed 8 hours, but the weekend total cannot exceed the person's weekly maximum. The person's remaining hours can be assigned Monday through Thursday.</li>
@@ -490,13 +491,13 @@
 
         const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
         let openHours = {
-            0: { start: '08:00', end: '21:00', closed: false },
-            1: { start: '08:00', end: '21:00', closed: false },
-            2: { start: '08:00', end: '21:00', closed: false },
-            3: { start: '08:00', end: '21:00', closed: false },
-            4: { start: '08:00', end: '21:00', closed: false },
-            5: { start: '09:00', end: '18:00', closed: false },
-            6: { start: '', end: '', closed: true }
+            0: { start: '09:00', end: '20:00', closed: false },
+            1: { start: '09:00', end: '20:00', closed: false },
+            2: { start: '09:00', end: '20:00', closed: false },
+            3: { start: '09:00', end: '20:00', closed: false },
+            4: { start: '09:00', end: '20:00', closed: false },
+            5: { start: '09:00', end: '20:00', closed: false },
+            6: { start: '09:00', end: '20:00', closed: false }
         };
 
         function setDefaultDate() {
@@ -551,8 +552,8 @@
             } else {
                 document.getElementById(`start_${dayIdx}`).disabled = false;
                 document.getElementById(`end_${dayIdx}`).disabled = false;
-                openHours[dayIdx].start = document.getElementById(`start_${dayIdx}`).value || '08:00';
-                openHours[dayIdx].end = document.getElementById(`end_${dayIdx}`).value || '21:00';
+                openHours[dayIdx].start = document.getElementById(`start_${dayIdx}`).value || '09:00';
+                openHours[dayIdx].end = document.getElementById(`end_${dayIdx}`).value || '20:00';
                 document.getElementById(`start_${dayIdx}`).value = openHours[dayIdx].start;
                 document.getElementById(`end_${dayIdx}`).value = openHours[dayIdx].end;
             }
@@ -864,6 +865,83 @@
                     remaining -= best.duration;
                 }
             });
+
+            function uncoveredPeriods(day) {
+                const periods = [];
+                day.intervals.forEach(interval => {
+                    let cursor = interval.start;
+                    const shifts = [...day.shifts].sort((a, b) => a.start - b.start);
+                    shifts.forEach(shift => {
+                        if (shift.end <= cursor || shift.start >= interval.end) return;
+                        if (shift.start > cursor) periods.push({ start: cursor, end: shift.start });
+                        cursor = Math.max(cursor, Math.min(shift.end, interval.end));
+                    });
+                    if (cursor < interval.end) periods.push({ start: cursor, end: interval.end });
+                });
+                return periods;
+            }
+
+            function coveredShiftEdge(day, shift, fromStart) {
+                const others = day.shifts.filter(other => other !== shift)
+                    .sort((a, b) => fromStart ? a.start - b.start : b.end - a.end);
+                let edge = fromStart ? shift.start : shift.end;
+                for (const other of others) {
+                    if (fromStart) {
+                        if (other.start > edge) break;
+                        edge = Math.min(shift.end, Math.max(edge, other.end));
+                    } else {
+                        if (other.end < edge) break;
+                        edge = Math.max(shift.start, Math.min(edge, other.start));
+                    }
+                }
+                return fromStart ? edge - shift.start : shift.end - edge;
+            }
+
+            // Move only time already covered by someone else, preserving existing coverage.
+            while (true) {
+                let best = null;
+                days.forEach((targetDay, targetIndex) => {
+                    if (weekendStaff !== null && targetIndex >= 5) return;
+                    uncoveredPeriods(targetDay).forEach(gap => {
+                        days.forEach((sourceDay, sourceIndex) => {
+                            if (sourceIndex === targetIndex) return;
+                            sourceDay.shifts.forEach(shift => {
+                                if (weekendStaff !== null && shift.staff === weekendStaff && sourceIndex >= 4) return;
+                                if (weekendStaff !== null && shift.staff === weekendStaff && targetIndex === 4) return;
+                                if ((vacationMap[shift.staff] || []).includes(targetDay.dateStr)) return;
+                                const targetShift = targetDay.shifts.find(existing => existing.staff === shift.staff);
+                                if (targetShift && targetShift.end !== gap.start && targetShift.start !== gap.end) return;
+                                const available = targetShift ? 480 - (targetShift.end - targetShift.start) : 480;
+                                [true, false].forEach(fromStart => {
+                                    const duration = Math.min(gap.end - gap.start, available,
+                                        coveredShiftEdge(sourceDay, shift, fromStart));
+                                    if (duration > 0 && (!best || duration > best.duration)) {
+                                        best = { targetDay, targetShift, gap, sourceDay, shift, fromStart, duration };
+                                    }
+                                });
+                            });
+                        });
+                    });
+                });
+                if (!best) break;
+                if (best.fromStart) best.shift.start += best.duration;
+                else best.shift.end -= best.duration;
+                if (best.shift.start === best.shift.end) {
+                    best.sourceDay.shifts.splice(best.sourceDay.shifts.indexOf(best.shift), 1);
+                }
+                if (!best.targetShift) {
+                    best.targetDay.shifts.push({
+                        staff: best.shift.staff,
+                        start: best.gap.start,
+                        end: best.gap.start + best.duration
+                    });
+                } else if (best.targetShift.end === best.gap.start) {
+                    best.targetShift.end += best.duration;
+                } else {
+                    best.targetShift.start -= best.duration;
+                }
+            }
+
             days.forEach(day => {
                 day.uncovered = day.intervals.reduce((sum, interval) =>
                     sum + interval.end - interval.start - coveredMinutes(interval, day.shifts), 0);

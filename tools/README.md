@@ -13,6 +13,8 @@ This repository contains standalone single-page applications. Each application m
 - Make every change in a way that preserves the standalone, self-contained nature of the application.
 - Add an "All tools" link at the top of each tool page pointing to `index.html`; the tools index itself does not need a self-link.
 
+Tests in `tests/` are separate from the standalone HTML apps and are not included in the offline precache.
+
 ## Offline installation
 
 The optional PWA layer uses `sw.js` to download the tools index, every local tool page, the manifest, and both app icons during service worker installation. Installation fails if any download fails, so a partially downloaded update cannot replace the working offline app. The initial download requires internet access; after the worker activates, every included tool works offline even if it has never been opened before.
