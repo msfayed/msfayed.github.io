@@ -58,6 +58,24 @@
             gap: 8px;
         }
 
+        .schedule-rules summary {
+            min-height: 44px;
+            padding: 6px 0;
+            color: var(--primary-dark);
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .schedule-rules summary:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 3px;
+        }
+
+        .schedule-rules h3 { margin: 16px 0 6px; font-size: 1rem; }
+        .schedule-rules ul { padding-left: 24px; }
+        .schedule-rules li + li { margin-top: 6px; }
+
         .form-row {
             display: flex;
             gap: 12px;
@@ -330,7 +348,7 @@
     <header>
         <div class="container">
             <h1>🏥 Pharmacy Shift Scheduler</h1>
-            <p>Set your pharmacy's open hours and generate shift schedules — staff work exactly their target weekly hours</p>
+            <p>Set your pharmacy's open hours and generate shift schedules within staff weekly limits</p>
         </div>
     </header>
 
@@ -354,6 +372,11 @@
                     </select>
                 </div>
             </div>
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="rotateWeekends" onchange="invalidateSchedule()">
+                Rotate one staff member across Friday, Saturday and Sunday
+            </label>
+            <p style="font-size: 0.85rem; color: var(--text-light); margin: 4px 0 12px;">When enabled, one person covers all opening hours on those days. Each generated schedule starts with the first eligible person and rotates in list order; unavailable staff are skipped with a note, and the same person cannot cover consecutive weekends. Other staff can work only Monday–Thursday.</p>
 
             <h2 style="margin-top: 16px;">🕐 Pharmacy Open Hours (per day)</h2>
             <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Set the hours your pharmacy is open each day. Check "Closed" for days you're not operating. Overnight hours continue into the following day.</p>
@@ -366,15 +389,15 @@
             </div>
 
             <h2 style="margin-top: 16px;">👥 Staff Management</h2>
-            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Weekly targets must be multiples of 8 hours, including in weeks with vacation. Each staff member works one continuous 8-hour shift per working day. Shifts must fit within a calendar day, including when opening hours continue overnight.</p>
+            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Weekly hours are maximums, including in weeks with vacation. Staff work at most one continuous shift per day, normally up to 8 hours. With weekend rotation enabled, Friday–Sunday shifts cover the full opening hours and may exceed 8 hours. Shifts must fit within a calendar day, including when opening hours continue overnight.</p>
             <div class="form-row">
                 <div class="form-group" style="flex: 2; min-width: 200px;">
                     <label>Name</label>
                     <input type="text" id="staffName" placeholder="e.g., John Smith">
                 </div>
                 <div class="form-group" style="min-width: 120px;">
-                    <label>Hours/Week (exact)</label>
-                    <input type="number" id="staffHours" value="40" min="0" max="56" step="8">
+                    <label>Maximum Hours/Week</label>
+                    <input type="number" id="staffHours" value="40" min="0" max="80" step="any">
                 </div>
                 <button class="btn-primary" onclick="addStaff()">➕ Add Staff</button>
             </div>
@@ -399,7 +422,7 @@
                 <thead>
                     <tr>
                         <th>Name</th>
-                        <th>Target Hours/Week</th>
+                        <th>Maximum Hours/Week</th>
                         <th>Vacation Days</th>
                         <th>Actions</th>
                     </tr>
@@ -424,6 +447,39 @@
 
         <!-- Schedule Output -->
         <div id="scheduleOutput"></div>
+
+        <details class="card no-print schedule-rules" id="schedule-rules">
+            <summary>Schedule rules and options</summary>
+
+            <h3>Schedule and opening hours</h3>
+            <ul>
+                <li>Choose a Monday start date and generate 2 to 6 weeks. The weekly opening hours repeat for each week.</li>
+                <li>Mark days closed or enter different opening and closing times. A closing time earlier than the opening time continues into the next calendar day.</li>
+                <li>Shifts are scheduled only during opening hours and cannot cross midnight. Overnight opening hours are split between calendar days.</li>
+            </ul>
+
+            <h3>Staff and shifts</h3>
+            <ul>
+                <li>Add at least one staff member with a weekly maximum from 0 to 80 hours, in whole-minute increments. Assigned hours never exceed that maximum; reaching it is not guaranteed.</li>
+                <li>Each person can have at most one continuous shift per calendar day. Regular shifts are at most 8 hours; the scheduler prefers full 8-hour shifts and can assign shorter shifts.</li>
+                <li>Vacation makes a person unavailable for the selected calendar day. It does not reduce their weekly maximum.</li>
+            </ul>
+
+            <h3>Optional weekend rotation</h3>
+            <ul>
+                <li>When enabled, one person covers all opening hours on Friday, Saturday and Sunday. Days with no opening hours need no shift; overnight hours can carry into a day marked closed. Each open day must have one continuous opening period within that calendar day.</li>
+                <li>Weekend shifts are assigned first and may be longer than 8 hours, but their total cannot exceed the person's weekly maximum. Remaining hours can be assigned Monday through Thursday; other staff work only those weekdays.</li>
+                <li>Each generated schedule starts with the first eligible person and follows staff-list order. People who are unavailable or would exceed their maximum are skipped with a note. The same person cannot cover consecutive weekends.</li>
+                <li>If no one can cover a weekend under these rules, that weekend and later weeks are not generated. When no weekend opening hours remain, no weekend assignment is needed.</li>
+            </ul>
+
+            <h3>Results and limitations</h3>
+            <ul>
+                <li>Each weekly summary shows assigned hours against the maximum. The schedule notes unused hours and warns about uncovered opening hours.</li>
+                <li>Breaks, minimum rest periods, qualifications and legal requirements are not checked. Review the schedule before using it.</li>
+                <li>Inputs are not saved; reloading the page resets them. Changing schedule settings clears the previous output.</li>
+            </ul>
+        </details>
     </div>
 
     <script>
@@ -519,8 +575,9 @@
             const hours = Number(hoursInput.value);
 
             if (!name) { alert('Please enter a staff member name.'); return; }
-            if (hoursInput.value === '' || !Number.isInteger(hours) || hours < 0 || hours > 56 || hours % 8 !== 0) {
-                alert('Please enter a multiple of 8 hours between 0 and 56.');
+            if (hoursInput.value === '' || !Number.isFinite(hours) || hours < 0 || hours > 80 ||
+                Math.abs(hours * 60 - Math.round(hours * 60)) > 1e-8) {
+                alert('Please enter hours between 0 and 80, in whole minutes.');
                 return;
             }
 
@@ -629,7 +686,7 @@
             }, []);
         }
 
-        function scheduleWeek(weekStart) {
+        function scheduleWeek(weekStart, weekendStaff = null) {
             const graph = [];
             const node = () => { graph.push([]); return graph.length - 1; };
             const edge = (from, to, capacity) => {
@@ -642,7 +699,6 @@
             const source = node();
             const sink = node();
             const staffNodes = staffList.map(() => node());
-            const targets = staffList.map((staff, i) => edge(source, staffNodes[i], staff.hours / 8));
             const days = dayNames.map((name, day) => {
                 const date = new Date(weekStart);
                 date.setDate(date.getDate() + day);
@@ -652,14 +708,34 @@
                     intervals: intervalsForDay(day).map(interval => ({ ...interval, node: node(), assignments: [] }))
                 };
             });
+            let weekendMinutes = 0;
+            if (weekendStaff !== null) {
+                for (let d = 4; d < 7; d++) {
+                    const day = days[d];
+                    if (!day.intervals.length) continue;
+                    if (day.intervals.length !== 1) {
+                        return { days, error: `${dayNames[d]} must have one continuous opening period within the calendar day.` };
+                    }
+                    if ((vacationMap[weekendStaff] || []).includes(day.dateStr)) {
+                        return { days, error: `on vacation on ${day.dateStr}` };
+                    }
+                    weekendMinutes += day.intervals[0].end - day.intervals[0].start;
+                }
+                const remaining = Math.round(staffList[weekendStaff].hours * 60) - weekendMinutes;
+                if (remaining < 0) return { days, error: `weekend opening hours (${formatMinutes(weekendMinutes)}) exceed their weekly maximum` };
+            }
+            const targets = staffList.map((staff, i) => edge(source, staffNodes[i],
+                Math.floor((Math.round(staff.hours * 60) - (i === weekendStaff ? weekendMinutes : 0)) / 480)));
             const coverageEdges = [];
-            days.forEach(day => {
+            days.forEach((day, d) => {
+                if (weekendStaff !== null && d >= 4) return;
                 day.intervals.forEach(interval => {
                     coverageEdges.push({ interval, edge: edge(interval.node, sink, Math.ceil((interval.end - interval.start) / 480)) });
                 });
             });
             staffList.forEach((staff, i) => {
-                const available = days.map(day => {
+                const available = days.map((day, d) => {
+                    if (weekendStaff !== null && d >= 4) return [];
                     if ((vacationMap[i] || []).includes(day.dateStr)) return [];
                     return day.intervals.filter(interval => interval.end - interval.start >= 480)
                         .sort((a, b) => (b.end - b.start) - (a.end - a.start));
@@ -671,7 +747,7 @@
                         const uncovered = candidate => (candidate.end - candidate.start) - (candidate.claimed || 0);
                         if (uncovered(interval) > uncovered(chosen)) chosen = interval;
                     });
-                    if (staff.hours > 0) chosen.claimed = (chosen.claimed || 0) + 480;
+                    if (targets[i].initial > 0) chosen.claimed = (chosen.claimed || 0) + 480;
                     const dayNode = node();
                     edge(staffNodes[i], dayNode, 1);
                     const assignment = edge(dayNode, chosen.node, 1);
@@ -715,13 +791,17 @@
             });
             augment();
 
-            const shortfalls = targets.map(connection => connection.capacity * 480);
-            if (shortfalls.some(minutes => minutes > 0)) return { days, shortfalls };
-
-            const totals = staffList.map(() => 0);
-            days.forEach(day => {
+            const totals = staffList.map((staff, i) => i === weekendStaff ? weekendMinutes : 0);
+            days.forEach((day, d) => {
                 day.shifts = [];
                 day.uncovered = 0;
+                if (weekendStaff !== null && d >= 4) {
+                    if (day.intervals.length) {
+                        const interval = day.intervals[0];
+                        day.shifts.push({ staff: weekendStaff, start: interval.start, end: interval.end });
+                    }
+                    return;
+                }
                 day.intervals.forEach(interval => {
                     const length = interval.end - interval.start;
                     let allocated = 0;
@@ -738,7 +818,82 @@
                 });
                 day.shifts.sort((a, b) => a.start - b.start || a.staff - b.staff);
             });
+            function coveredMinutes(interval, shifts) {
+                const ranges = shifts.map(shift => ({
+                    start: Math.max(interval.start, shift.start),
+                    end: Math.min(interval.end, shift.end)
+                })).filter(range => range.end > range.start).sort((a, b) => a.start - b.start);
+                let covered = 0;
+                let end = interval.start;
+                ranges.forEach(range => {
+                    covered += Math.max(0, range.end - Math.max(end, range.start));
+                    end = Math.max(end, range.end);
+                });
+                return covered;
+            }
+
+            staffList.forEach((staff, i) => {
+                let remaining = Math.round(staff.hours * 60) - totals[i];
+                while (remaining > 0) {
+                    let best = null;
+                    days.forEach((day, d) => {
+                        if ((weekendStaff !== null && d >= 4) || (vacationMap[i] || []).includes(day.dateStr) ||
+                            day.shifts.some(shift => shift.staff === i)) return;
+                        day.intervals.forEach(interval => {
+                            const duration = Math.min(480, remaining, interval.end - interval.start);
+                            const starts = [interval.start, interval.end - duration];
+                            day.shifts.forEach(shift => starts.push(shift.start, shift.end, shift.start - duration, shift.end - duration));
+                            const alreadyCovered = coveredMinutes(interval, day.shifts);
+                            starts.forEach(candidate => {
+                                const start = Math.max(interval.start, Math.min(candidate, interval.end - duration));
+                                const shift = { staff: i, start, end: start + duration };
+                                const gain = coveredMinutes(interval, [...day.shifts, shift]) - alreadyCovered;
+                                if (!best || duration > best.duration || (duration === best.duration && gain > best.gain)) {
+                                    best = { day, shift, duration, gain };
+                                }
+                            });
+                        });
+                    });
+                    if (!best) break;
+                    best.day.shifts.push(best.shift);
+                    totals[i] += best.duration;
+                    remaining -= best.duration;
+                }
+            });
+            days.forEach(day => {
+                day.uncovered = day.intervals.reduce((sum, interval) =>
+                    sum + interval.end - interval.start - coveredMinutes(interval, day.shifts), 0);
+                day.shifts.sort((a, b) => a.start - b.start || a.staff - b.staff);
+            });
+            const shortfalls = staffList.map((staff, i) => Math.round(staff.hours * 60) - totals[i]);
             return { days, shortfalls, totals };
+        }
+
+        function shortfallDetails(result) {
+            return result.shortfalls.map((minutes, i) => minutes
+                ? `${staffList[i].name}: ${formatMinutes(minutes)} below maximum`
+                : '').filter(Boolean).join(', ');
+        }
+
+        function chooseWeekendStaff(weekStart, startIndex, previousStaff) {
+            if (![4, 5, 6].some(day => intervalsForDay(day).length)) {
+                return { result: scheduleWeek(weekStart), staff: null, skipped: [] };
+            }
+            const skipped = [];
+            for (let offset = 0; offset < staffList.length; offset++) {
+                const i = (startIndex + offset) % staffList.length;
+                if (i === previousStaff) {
+                    skipped.push(`${staffList[i].name}: covered the previous weekend`);
+                    continue;
+                }
+                const result = scheduleWeek(weekStart, i);
+                if (result.error) {
+                    skipped.push(`${staffList[i].name}: ${result.error}`);
+                } else {
+                    return { result, staff: i, skipped };
+                }
+            }
+            return { error: 'No staff member can cover this weekend within their weekly maximum and the rotation rules.', skipped };
         }
 
         function generateSchedule() {
@@ -761,19 +916,38 @@
                 }
             }
             const numWeeks = Number(document.getElementById('numWeeks').value);
+            const rotateWeekends = document.getElementById('rotateWeekends').checked;
+            let nextWeekendStaff = 0;
+            let previousWeekendStaff = null;
             let html = '';
             for (let w = 0; w < numWeeks; w++) {
                 const weekStart = new Date(startDate);
                 weekStart.setDate(weekStart.getDate() + w * 7);
-                const result = scheduleWeek(weekStart);
-                const weekEnd = result.days[6].date;
+                const weekEnd = new Date(weekStart);
+                weekEnd.setDate(weekEnd.getDate() + 6);
                 html += `<div class="card schedule-card"><h2>📅 Week ${w + 1}: ${formatDate(weekStart)} - ${formatDate(weekEnd)}</h2>`;
+                let result;
+                if (rotateWeekends) {
+                    const rotation = chooseWeekendStaff(weekStart, nextWeekendStaff, previousWeekendStaff);
+                    if (rotation.skipped.length) {
+                        html += `<div class="hours-info"><strong>Weekend rotation skips:</strong>${rotation.skipped.map(escapeHtml).join('; ')}.</div>`;
+                    }
+                    if (rotation.error) {
+                        html += `<div class="hours-info" role="alert"><strong>Unable to generate this weekend.</strong>${escapeHtml(rotation.error)} Adjust opening hours, vacation, or weekly maximums. Later weeks were not generated because the rotation is unresolved.</div></div>`;
+                        break;
+                    }
+                    result = rotation.result;
+                    if (rotation.staff !== null) {
+                        html += `<div class="hours-info"><strong>Weekend coverage:</strong>${escapeHtml(staffList[rotation.staff].name)}</div>`;
+                        nextWeekendStaff = (rotation.staff + 1) % staffList.length;
+                    }
+                    previousWeekendStaff = rotation.staff;
+                } else {
+                    result = scheduleWeek(weekStart);
+                }
                 if (result.shortfalls.some(minutes => minutes > 0)) {
-                    const details = result.shortfalls.map((minutes, i) => minutes
-                        ? `${escapeHtml(staffList[i].name)}: ${formatMinutes(minutes)} short`
-                        : '').filter(Boolean).join(', ');
-                    html += `<div class="hours-info" role="alert"><strong>Unable to meet weekly targets.</strong>${details}. Adjust opening hours, vacation, or targets; each working day requires one continuous 8-hour shift.</div></div>`;
-                    continue;
+                    const details = shortfallDetails(result);
+                    html += `<div class="hours-info"><strong>Hours below weekly maximum:</strong>${escapeHtml(details)}.</div>`;
                 }
                 const gaps = result.days.map((day, i) => day.uncovered
                     ? `${dayNames[i]}: ${formatMinutes(day.uncovered)}` : '').filter(Boolean);
@@ -796,7 +970,7 @@
                 });
                 html += `</div><div class="stats-bar">`;
                 staffList.forEach((staff, i) => {
-                    html += `<div><span>${escapeHtml(staff.name)}:</span> <strong>${formatMinutes(result.totals[i])} / ${formatMinutes(staff.hours * 60)}</strong></div>`;
+                    html += `<div><span>${escapeHtml(staff.name)}:</span> <strong>${formatMinutes(result.totals[i])} / ${formatMinutes(Math.round(staff.hours * 60))}</strong></div>`;
                 });
                 html += `</div></div></div></div>`;
             }
