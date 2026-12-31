@@ -376,7 +376,7 @@
                 <input type="checkbox" id="rotateWeekends" onchange="invalidateSchedule()">
                 Rotate one staff member across Friday, Saturday and Sunday
             </label>
-            <p style="font-size: 0.85rem; color: var(--text-light); margin: 4px 0 12px;">When enabled, one person covers all opening hours on those days. Each generated schedule starts with the first eligible person and rotates in list order; unavailable staff are skipped with a note, and the same person cannot cover consecutive weekends. Other staff can work only Monday–Thursday.</p>
+            <p style="font-size: 0.85rem; color: var(--text-light); margin: 4px 0 12px;">When enabled, the weekend person works up to the last 8 opening hours on Friday and covers Saturday and Sunday. Other staff can also work Friday. Each generated schedule starts with the first eligible person and rotates in list order; unavailable staff are skipped with a note, and the same person cannot cover consecutive weekends.</p>
 
             <h2 style="margin-top: 16px;">🕐 Pharmacy Open Hours (per day)</h2>
             <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Set the hours your pharmacy is open each day. Check "Closed" for days you're not operating. Overnight hours continue into the following day.</p>
@@ -389,7 +389,7 @@
             </div>
 
             <h2 style="margin-top: 16px;">👥 Staff Management</h2>
-            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Weekly hours are maximums, including in weeks with vacation. Staff work at most one continuous shift per day, normally up to 8 hours. With weekend rotation enabled, Friday–Sunday shifts cover the full opening hours and may exceed 8 hours. Shifts must fit within a calendar day, including when opening hours continue overnight.</p>
+            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Weekly hours are maximums, including in weeks with vacation. Staff work at most one continuous shift per day, normally up to 8 hours. With weekend rotation enabled, Saturday and Sunday shifts cover the full opening hours and may exceed 8 hours. Shifts must fit within a calendar day, including when opening hours continue overnight.</p>
             <div class="form-row">
                 <div class="form-group" style="flex: 2; min-width: 200px;">
                     <label>Name</label>
@@ -468,8 +468,9 @@
             <h3>Optional weekend rotation</h3>
             <ul>
                 <li>When disabled, any available staff member can be assigned a regular shift on any open day.</li>
-                <li>When enabled, one person covers all opening hours on Friday, Saturday and Sunday. Days with no opening hours need no shift; overnight hours can carry into a day marked closed. Each open day must have one continuous opening period within that calendar day.</li>
-                <li>Weekend shifts are assigned first and may be longer than 8 hours, but their total cannot exceed the person's weekly maximum. Remaining hours can be assigned Monday through Thursday; other staff work only those weekdays.</li>
+                <li>When enabled, the weekend person works the last 8 hours on Friday, or the whole opening period if it is shorter. Other staff may also work Friday. The weekend person covers all opening hours on Saturday and Sunday; other staff do not work those days.</li>
+                <li>Days with no opening hours need no shift; overnight hours can carry into a day marked closed. Each open weekend day must have one continuous opening period within that calendar day.</li>
+                <li>Weekend shifts are assigned first. Saturday and Sunday shifts may exceed 8 hours, but the weekend total cannot exceed the person's weekly maximum. The person's remaining hours can be assigned Monday through Thursday.</li>
                 <li>Each generated schedule starts with the first eligible person and follows staff-list order. People who are unavailable or would exceed their maximum are skipped with a note. The same person cannot cover consecutive weekends.</li>
                 <li>If no one can cover a weekend under these rules, that weekend and later weeks are not generated. When no weekend opening hours remain, no weekend assignment is needed.</li>
             </ul>
@@ -710,6 +711,7 @@
                 };
             });
             let weekendMinutes = 0;
+            const weekendShifts = {};
             if (weekendStaff !== null) {
                 for (let d = 4; d < 7; d++) {
                     const day = days[d];
@@ -720,7 +722,10 @@
                     if ((vacationMap[weekendStaff] || []).includes(day.dateStr)) {
                         return { days, error: `on vacation on ${day.dateStr}` };
                     }
-                    weekendMinutes += day.intervals[0].end - day.intervals[0].start;
+                    const interval = day.intervals[0];
+                    const start = d === 4 ? Math.max(interval.start, interval.end - 480) : interval.start;
+                    weekendShifts[d] = { staff: weekendStaff, start, end: interval.end };
+                    weekendMinutes += interval.end - start;
                 }
                 const remaining = Math.round(staffList[weekendStaff].hours * 60) - weekendMinutes;
                 if (remaining < 0) return { days, error: `weekend opening hours (${formatMinutes(weekendMinutes)}) exceed their weekly maximum` };
@@ -729,14 +734,15 @@
                 Math.floor((Math.round(staff.hours * 60) - (i === weekendStaff ? weekendMinutes : 0)) / 480)));
             const coverageEdges = [];
             days.forEach((day, d) => {
-                if (weekendStaff !== null && d >= 4) return;
+                if (weekendStaff !== null && d >= 5) return;
                 day.intervals.forEach(interval => {
-                    coverageEdges.push({ interval, edge: edge(interval.node, sink, Math.ceil((interval.end - interval.start) / 480)) });
+                    const reserved = d === 4 && weekendShifts[d] ? weekendShifts[d].end - weekendShifts[d].start : 0;
+                    coverageEdges.push({ interval, edge: edge(interval.node, sink, Math.ceil((interval.end - interval.start - reserved) / 480)) });
                 });
             });
             staffList.forEach((staff, i) => {
                 const available = days.map((day, d) => {
-                    if (weekendStaff !== null && d >= 4) return [];
+                    if (weekendStaff !== null && (d >= 5 || (d === 4 && i === weekendStaff))) return [];
                     if ((vacationMap[i] || []).includes(day.dateStr)) return [];
                     return day.intervals.filter(interval => interval.end - interval.start >= 480)
                         .sort((a, b) => (b.end - b.start) - (a.end - a.start));
@@ -797,11 +803,8 @@
                 day.shifts = [];
                 day.uncovered = 0;
                 if (weekendStaff !== null && d >= 4) {
-                    if (day.intervals.length) {
-                        const interval = day.intervals[0];
-                        day.shifts.push({ staff: weekendStaff, start: interval.start, end: interval.end });
-                    }
-                    return;
+                    if (weekendShifts[d]) day.shifts.push(weekendShifts[d]);
+                    if (d >= 5) return;
                 }
                 day.intervals.forEach(interval => {
                     const length = interval.end - interval.start;
@@ -838,7 +841,7 @@
                 while (remaining > 0) {
                     let best = null;
                     days.forEach((day, d) => {
-                        if ((weekendStaff !== null && d >= 4) || (vacationMap[i] || []).includes(day.dateStr) ||
+                        if ((weekendStaff !== null && d >= 5) || (vacationMap[i] || []).includes(day.dateStr) ||
                             day.shifts.some(shift => shift.staff === i)) return;
                         day.intervals.forEach(interval => {
                             const duration = Math.min(480, remaining, interval.end - interval.start);
