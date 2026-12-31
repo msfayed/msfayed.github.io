@@ -199,6 +199,120 @@ test('zero-hour input, validation, and vacation removal work', () => {
     assert.match(context.lastAlert, /Monday/);
 });
 
+test('staff day selections are saved, displayed, and cannot overlap', () => {
+    const { run, elements, context } = setup();
+    elements.set('staffName', { value: 'Alex' });
+    elements.set('staffHours', { value: '40' });
+    elements.set('off_0', { checked: true });
+    elements.set('night_0', { checked: true });
+    run('addStaff()');
+    assert.match(context.lastAlert, /cannot be both/);
+    assert.equal(run('staffList.length'), 0);
+    elements.get('night_0').checked = false;
+    elements.set('night_1', { checked: true });
+    elements.set('night_4', { checked: true });
+    run('addStaff()');
+    assert.deepEqual(Array.from(run('staffList[0].daysOff')), [0]);
+    assert.deepEqual(Array.from(run('staffList[0].nightDays')), [1, 4]);
+    assert.match(elements.get('staffTableBody').innerHTML, /Off: Monday<br>Night: Tuesday, Friday/);
+});
+
+test('required night shifts are reserved and days off remain unavailable', () => {
+    const { run } = setup();
+    run(`
+        staffList = [
+            {name: 'Alex', hours: 32, daysOff: [2, 5], nightDays: [0, 1]},
+            {name: 'Sam', hours: 40, daysOff: [], nightDays: [0]}
+        ];
+        openHours[1] = {start: '09:00', end: '15:00', closed: false};
+    `);
+    const result = run('scheduleWeek(new Date(2027, 0, 4))');
+    verifyShifts(result, [{ hours: 32 }, { hours: 40 }]);
+    assert.deepEqual(Array.from(result.days[0].shifts.filter(shift => shift.staff === 0 || shift.staff === 1),
+        shift => [shift.start, shift.end]), [[720, 1200], [720, 1200]]);
+    const tuesday = result.days[1].shifts.find(shift => shift.staff === 0);
+    assert.deepEqual([tuesday.start, tuesday.end], [540, 900]);
+    assert.ok([2, 5].every(day => !result.days[day].shifts.some(shift => shift.staff === 0)));
+});
+
+test('night shifts respect vacation, closed days and separate overnight intervals', () => {
+    const { run } = setup();
+    run(`
+        staffList = [{name: 'Alex', hours: 16, daysOff: [6], nightDays: [0, 1, 2]}];
+        vacationMap = {0: ['2027-01-05']};
+        for (let d = 0; d < 7; d++) openHours[d] = {start: '', end: '', closed: true};
+        openHours[6] = {start: '20:00', end: '06:00', closed: false};
+        openHours[0] = {start: '09:00', end: '15:00', closed: false};
+        openHours[1] = {start: '09:00', end: '20:00', closed: false};
+    `);
+    const result = run('scheduleWeek(new Date(2027, 0, 4))');
+    verifyShifts(result, [{ hours: 16 }], { 0: ['2027-01-05'] });
+    assert.deepEqual([result.days[0].shifts[0].start, result.days[0].shifts[0].end], [540, 900]);
+    assert.equal(result.days[1].shifts.length, 0);
+    assert.equal(result.days[2].shifts.length, 0);
+    assert.equal(result.days[6].shifts.length, 0);
+    assert.match(result.notes.join('; '), /Tuesday night shift skipped due to vacation/);
+});
+
+test('weekend night shifts are required when rotation is disabled', () => {
+    const { run } = setup();
+    run("staffList = [{name: 'Alex', hours: 16, daysOff: [], nightDays: [5, 6]}]");
+    const result = run('scheduleWeek(new Date(2027, 0, 4))');
+    verifyShifts(result, [{ hours: 16 }]);
+    for (const day of [5, 6]) {
+        assert.deepEqual([result.days[day].shifts[0].start, result.days[day].shifts[0].end], [720, 1200]);
+    }
+});
+
+test('rotation respects days off and overrides other staff weekend night shifts', () => {
+    const { run } = setup();
+    run(`
+        staffList = [
+            {name: 'Alex', hours: 40, daysOff: [5], nightDays: []},
+            {name: 'Sam', hours: 40, daysOff: [], nightDays: [4, 5]},
+            {name: 'Lee', hours: 40, daysOff: [], nightDays: [4, 5, 6]}
+        ];
+    `);
+    const rotation = run('chooseWeekendStaff(new Date(2027, 0, 4), 0, null)');
+    assert.equal(rotation.staff, 1);
+    assert.match(rotation.skipped[0], /Saturday as a weekly day off/);
+    verifyShifts(rotation.result, [{ hours: 40 }, { hours: 40 }, { hours: 40 }], {}, 1);
+    const friday = rotation.result.days[4];
+    assert.deepEqual(Array.from(friday.shifts.filter(shift => shift.staff === 1 || shift.staff === 2),
+        shift => [shift.start, shift.end]), [[720, 1200], [720, 1200]]);
+    assert.match(rotation.result.notes.join('; '), /Lee: Saturday night shift overridden by weekend rotation/);
+    assert.match(rotation.result.notes.join('; '), /Lee: Sunday night shift overridden by weekend rotation/);
+});
+
+test('night requirements exceeding weekly limits prevent generation with a clear error', () => {
+    const { run, elements } = setup();
+    run("staffList = [{name: 'Alex', hours: 8, daysOff: [], nightDays: [0, 1]}]");
+    elements.get('startDate').value = '2027-01-04';
+    elements.set('numWeeks', { value: '2' });
+    elements.set('rotateWeekends', { checked: false });
+    run('generateSchedule()');
+    const output = elements.get('scheduleOutput').innerHTML;
+    assert.match(output, /Unable to generate this week/);
+    assert.match(output, /Alex: required night and weekend shifts exceed their weekly maximum/);
+    assert.doesNotMatch(output, /shift-item/);
+});
+
+test('rotation skips a candidate when reserved weekend and weekday nights exceed their limit', () => {
+    const { run } = setup();
+    run(`
+        staffList = [
+            {name: 'Alex', hours: 32, daysOff: [], nightDays: [0]},
+            {name: 'Sam', hours: 40, daysOff: [], nightDays: []}
+        ];
+    `);
+    const rotation = run('chooseWeekendStaff(new Date(2027, 0, 4), 0, null)');
+    assert.equal(rotation.staff, 1);
+    assert.match(rotation.skipped[0], /Alex: required night and weekend shifts exceed their weekly maximum/);
+    verifyShifts(rotation.result, [{ hours: 32 }, { hours: 40 }], {}, 1);
+    const monday = rotation.result.days[0].shifts.find(shift => shift.staff === 0);
+    assert.deepEqual([monday.start, monday.end], [720, 1200]);
+});
+
 test('weekend coverage rotates in staff order with longer shifts and exact weekly totals', () => {
     const { run } = setup();
     run(`

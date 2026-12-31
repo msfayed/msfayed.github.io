@@ -96,6 +96,17 @@
             font-weight: 600;
         }
 
+        .staff-days {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+        }
+
+        .staff-days legend { padding: 0 4px; font-weight: 600; }
+        .staff-days-options { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+        .staff-days-options label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; }
+
         input, select {
             padding: 10px 12px;
             border: 2px solid var(--border);
@@ -399,8 +410,17 @@
                     <label>Maximum Hours/Week</label>
                     <input type="number" id="staffHours" value="40" min="0" max="80" step="any">
                 </div>
-                <button class="btn-primary" onclick="addStaff()">➕ Add Staff</button>
             </div>
+            <fieldset class="staff-days">
+                <legend>Days off every week</legend>
+                <div class="staff-days-options" id="staffDaysOff"></div>
+            </fieldset>
+            <fieldset class="staff-days">
+                <legend>Required night shifts every week</legend>
+                <div class="staff-days-options" id="staffNightDays"></div>
+            </fieldset>
+            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Night shifts cover the last 8 hours of the day's final opening period, or the whole period if shorter. Vacation and days off prevent shifts. Weekend rotation takes priority over night-shift days on Saturday and Sunday.</p>
+            <button class="btn-primary" onclick="addStaff()">➕ Add Staff</button>
 
             <!-- Vacation config per staff -->
             <div style="margin-top: 12px;">
@@ -423,12 +443,13 @@
                     <tr>
                         <th>Name</th>
                         <th>Maximum Hours/Week</th>
+                        <th>Days Off / Night Shifts</th>
                         <th>Vacation Days</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody id="staffTableBody">
-                    <tr><td colspan="4" class="empty-state">No staff added yet. Add your pharmacy team above.</td></tr>
+                    <tr><td colspan="5" class="empty-state">No staff added yet. Add your pharmacy team above.</td></tr>
                 </tbody>
             </table>
 
@@ -464,12 +485,15 @@
                 <li>Each person can have at most one continuous shift per calendar day. Regular shifts are at most 8 hours, but 8 hours is preferred rather than fixed; shorter shifts can improve coverage.</li>
                 <li>After initial assignments, the scheduler can shorten an overlapping shift and move those hours to another available day, without losing existing coverage or changing weekly hours. It does not move the assigned weekend shifts.</li>
                 <li>Vacation makes a person unavailable for the selected calendar day. It does not reduce their weekly maximum.</li>
+                <li>Weekly days off prevent all shifts on those calendar days, including weekend rotation.</li>
+                <li>On each selected night-shift day, a person works the last 8 hours of the final opening period in that calendar day, or the whole period if shorter. No night shift is assigned when that calendar day has no opening hours or during vacation. Required shifts cannot exceed the weekly maximum.</li>
             </ul>
 
             <h3>Optional weekend rotation</h3>
             <ul>
                 <li>Rotation is enabled by default. When disabled, any available staff member can be assigned a regular shift on any open day.</li>
                 <li>When enabled, the weekend person works the last 8 hours on Friday, or the whole opening period if it is shorter. Other staff may also work Friday. The weekend person covers all opening hours on Saturday and Sunday; other staff do not work those days.</li>
+                <li>On Saturday and Sunday, weekend rotation takes priority over required night-shift days. Any night-shift days overridden by rotation are reported.</li>
                 <li>Days with no opening hours need no shift; overnight hours can carry into a day marked closed. Each open weekend day must have one continuous opening period within that calendar day.</li>
                 <li>Weekend shifts are assigned first. Saturday and Sunday shifts may exceed 8 hours, but the weekend total cannot exceed the person's weekly maximum. The person's remaining hours can be assigned Monday through Thursday.</li>
                 <li>Each generated schedule starts with the first eligible person and follows staff-list order. People who are unavailable or would exceed their maximum are skipped with a note. The same person cannot cover consecutive weekends.</li>
@@ -571,6 +595,13 @@
             return { start: day.start, end: day.end, hours: duration / 60 };
         }
 
+        function buildStaffDayOptions() {
+            [['staffDaysOff', 'off'], ['staffNightDays', 'night']].forEach(([container, prefix]) => {
+                document.getElementById(container).innerHTML = dayNames.map((day, i) =>
+                    `<label><input type="checkbox" id="${prefix}_${i}"> ${day}</label>`).join('');
+            });
+        }
+
         function addStaff() {
             const nameInput = document.getElementById('staffName');
             const hoursInput = document.getElementById('staffHours');
@@ -584,9 +615,16 @@
                 return;
             }
 
-            staffList.push({ name, hours });
+            const daysOff = dayNames.map((_, day) => day).filter(day => document.getElementById(`off_${day}`).checked);
+            const nightDays = dayNames.map((_, day) => day).filter(day => document.getElementById(`night_${day}`).checked);
+            if (daysOff.some(day => nightDays.includes(day))) {
+                alert('A day cannot be both a day off and a required night shift.');
+                return;
+            }
+            staffList.push({ name, hours, daysOff, nightDays });
             vacationMap[staffList.length - 1] = [];
             nameInput.value = '';
+            buildStaffDayOptions();
             updateStaffTable();
             updateVacationSelect();
         }
@@ -638,7 +676,7 @@
             invalidateSchedule();
             const tbody = document.getElementById('staffTableBody');
             if (staffList.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No staff added yet. Add your pharmacy team above.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No staff added yet. Add your pharmacy team above.</td></tr>';
                 return;
             }
 
@@ -646,6 +684,7 @@
                 <tr>
                     <td><strong>${escapeHtml(s.name)}</strong></td>
                     <td>${s.hours}h</td>
+                    <td>Off: ${(s.daysOff || []).map(day => dayNames[day]).join(', ') || 'None'}<br>Night: ${(s.nightDays || []).map(day => dayNames[day]).join(', ') || 'None'}</td>
                     <td class="vacation-list">
                         ${vacationMap[i] && vacationMap[i].length > 0
                             ? vacationMap[i].map(d => `<span class="badge badge-red">${d} <button class="btn-danger" onclick="removeVacation(${i}, '${d}')" style="padding:1px 6px;font-size:0.7rem;" aria-label="Remove vacation on ${d}">✕</button></span>`).join('')
@@ -711,6 +750,9 @@
                     intervals: intervalsForDay(day).map(interval => ({ ...interval, node: node(), assignments: [] }))
                 };
             });
+            const reservedShifts = days.map(() => []);
+            const totals = staffList.map(() => 0);
+            const notes = [];
             let weekendMinutes = 0;
             const weekendShifts = {};
             if (weekendStaff !== null) {
@@ -723,27 +765,58 @@
                     if ((vacationMap[weekendStaff] || []).includes(day.dateStr)) {
                         return { days, error: `on vacation on ${day.dateStr}` };
                     }
+                    if ((staffList[weekendStaff].daysOff || []).includes(d)) {
+                        return { days, error: `has ${dayNames[d]} as a weekly day off` };
+                    }
                     const interval = day.intervals[0];
                     const start = d === 4 ? Math.max(interval.start, interval.end - 480) : interval.start;
                     weekendShifts[d] = { staff: weekendStaff, start, end: interval.end };
                     weekendMinutes += interval.end - start;
+                    reservedShifts[d].push(weekendShifts[d]);
                 }
                 const remaining = Math.round(staffList[weekendStaff].hours * 60) - weekendMinutes;
                 if (remaining < 0) return { days, error: `weekend opening hours (${formatMinutes(weekendMinutes)}) exceed their weekly maximum` };
+                totals[weekendStaff] = weekendMinutes;
+            }
+            for (let i = 0; i < staffList.length; i++) {
+                for (const d of staffList[i].nightDays || []) {
+                    const day = days[d];
+                    if (!day.intervals.length) continue;
+                    if ((staffList[i].daysOff || []).includes(d)) {
+                        return { days, error: `${staffList[i].name}: ${dayNames[d]} is both a day off and a required night shift` };
+                    }
+                    if ((vacationMap[i] || []).includes(day.dateStr)) {
+                        notes.push(`${staffList[i].name}: ${dayNames[d]} night shift skipped due to vacation`);
+                        continue;
+                    }
+                    if (weekendStaff !== null && d >= 5) {
+                        if (i !== weekendStaff) notes.push(`${staffList[i].name}: ${dayNames[d]} night shift overridden by weekend rotation`);
+                        continue;
+                    }
+                    if (weekendStaff === i && d === 4) continue;
+                    const interval = day.intervals[day.intervals.length - 1];
+                    const start = Math.max(interval.start, interval.end - 480);
+                    totals[i] += interval.end - start;
+                    if (totals[i] > Math.round(staffList[i].hours * 60)) {
+                        return { days, error: `${staffList[i].name}: required night and weekend shifts exceed their weekly maximum` };
+                    }
+                    reservedShifts[d].push({ staff: i, start, end: interval.end });
+                }
             }
             const targets = staffList.map((staff, i) => edge(source, staffNodes[i],
-                Math.floor((Math.round(staff.hours * 60) - (i === weekendStaff ? weekendMinutes : 0)) / 480)));
+                Math.floor((Math.round(staff.hours * 60) - totals[i]) / 480)));
             const coverageEdges = [];
             days.forEach((day, d) => {
                 if (weekendStaff !== null && d >= 5) return;
                 day.intervals.forEach(interval => {
-                    const reserved = d === 4 && weekendShifts[d] ? weekendShifts[d].end - weekendShifts[d].start : 0;
+                    const reserved = coveredMinutes(interval, reservedShifts[d]);
                     coverageEdges.push({ interval, edge: edge(interval.node, sink, Math.ceil((interval.end - interval.start - reserved) / 480)) });
                 });
             });
             staffList.forEach((staff, i) => {
                 const available = days.map((day, d) => {
                     if (weekendStaff !== null && (d >= 5 || (d === 4 && i === weekendStaff))) return [];
+                    if ((staff.daysOff || []).includes(d) || reservedShifts[d].some(shift => shift.staff === i)) return [];
                     if ((vacationMap[i] || []).includes(day.dateStr)) return [];
                     return day.intervals.filter(interval => interval.end - interval.start >= 480)
                         .sort((a, b) => (b.end - b.start) - (a.end - a.start));
@@ -799,12 +872,10 @@
             });
             augment();
 
-            const totals = staffList.map((staff, i) => i === weekendStaff ? weekendMinutes : 0);
             days.forEach((day, d) => {
-                day.shifts = [];
+                day.shifts = [...reservedShifts[d]];
                 day.uncovered = 0;
                 if (weekendStaff !== null && d >= 4) {
-                    if (weekendShifts[d]) day.shifts.push(weekendShifts[d]);
                     if (d >= 5) return;
                 }
                 day.intervals.forEach(interval => {
@@ -814,7 +885,17 @@
                         const minutes = (assignment.edge.initial - assignment.edge.capacity) * 480;
                         totals[assignment.staff] += minutes;
                         if (minutes > 0) {
-                            const start = Math.min(interval.start + allocated, interval.end - minutes);
+                            let start = Math.min(interval.start + allocated, interval.end - minutes);
+                            if (reservedShifts[d].length) {
+                                const starts = [start, interval.start, interval.end - minutes];
+                                day.shifts.forEach(shift => starts.push(shift.start, shift.end, shift.start - minutes, shift.end - minutes));
+                                let bestCoverage = coveredMinutes(interval, [...day.shifts, { start, end: start + minutes }]);
+                                starts.forEach(candidate => {
+                                    candidate = Math.max(interval.start, Math.min(candidate, interval.end - minutes));
+                                    const coverage = coveredMinutes(interval, [...day.shifts, { start: candidate, end: candidate + minutes }]);
+                                    if (coverage > bestCoverage) { start = candidate; bestCoverage = coverage; }
+                                });
+                            }
                             day.shifts.push({ staff: assignment.staff, start, end: start + minutes });
                             allocated += minutes;
                         }
@@ -843,6 +924,7 @@
                     let best = null;
                     days.forEach((day, d) => {
                         if ((weekendStaff !== null && d >= 5) || (vacationMap[i] || []).includes(day.dateStr) ||
+                            (staff.daysOff || []).includes(d) ||
                             day.shifts.some(shift => shift.staff === i)) return;
                         day.intervals.forEach(interval => {
                             const duration = Math.min(480, remaining, interval.end - interval.start);
@@ -906,10 +988,12 @@
                         days.forEach((sourceDay, sourceIndex) => {
                             if (sourceIndex === targetIndex) return;
                             sourceDay.shifts.forEach(shift => {
-                                if (weekendStaff !== null && shift.staff === weekendStaff && sourceIndex >= 4) return;
+                                if (reservedShifts[sourceIndex].includes(shift)) return;
                                 if (weekendStaff !== null && shift.staff === weekendStaff && targetIndex === 4) return;
                                 if ((vacationMap[shift.staff] || []).includes(targetDay.dateStr)) return;
+                                if ((staffList[shift.staff].daysOff || []).includes(targetIndex)) return;
                                 const targetShift = targetDay.shifts.find(existing => existing.staff === shift.staff);
+                                if (targetShift && reservedShifts[targetIndex].includes(targetShift)) return;
                                 if (targetShift && targetShift.end !== gap.start && targetShift.start !== gap.end) return;
                                 const available = targetShift ? 480 - (targetShift.end - targetShift.start) : 480;
                                 [true, false].forEach(fromStart => {
@@ -948,7 +1032,7 @@
                 day.shifts.sort((a, b) => a.start - b.start || a.staff - b.staff);
             });
             const shortfalls = staffList.map((staff, i) => Math.round(staff.hours * 60) - totals[i]);
-            return { days, shortfalls, totals };
+            return { days, shortfalls, totals, notes };
         }
 
         function shortfallDetails(result) {
@@ -975,7 +1059,7 @@
                     return { result, staff: i, skipped };
                 }
             }
-            return { error: 'No staff member can cover this weekend within their weekly maximum and the rotation rules.', skipped };
+            return { error: 'No staff member can cover this weekend while meeting availability, weekly maximums and required night shifts.', skipped };
         }
 
         function generateSchedule() {
@@ -1015,7 +1099,7 @@
                         html += `<div class="hours-info"><strong>Weekend rotation skips:</strong>${rotation.skipped.map(escapeHtml).join('; ')}.</div>`;
                     }
                     if (rotation.error) {
-                        html += `<div class="hours-info" role="alert"><strong>Unable to generate this weekend.</strong>${escapeHtml(rotation.error)} Adjust opening hours, vacation, or weekly maximums. Later weeks were not generated because the rotation is unresolved.</div></div>`;
+                        html += `<div class="hours-info" role="alert"><strong>Unable to generate this weekend.</strong>${escapeHtml(rotation.error)} Adjust opening hours, days off, night shifts, vacation, or weekly maximums. Later weeks were not generated because the rotation is unresolved.</div></div>`;
                         break;
                     }
                     result = rotation.result;
@@ -1026,6 +1110,13 @@
                     previousWeekendStaff = rotation.staff;
                 } else {
                     result = scheduleWeek(weekStart);
+                }
+                if (result.error) {
+                    html += `<div class="hours-info" role="alert"><strong>Unable to generate this week.</strong>${escapeHtml(result.error)}. Adjust the staff settings or opening hours.</div></div>`;
+                    break;
+                }
+                if (result.notes.length) {
+                    html += `<div class="hours-info" role="alert"><strong>Night-shift exceptions:</strong>${result.notes.map(escapeHtml).join('; ')}.</div>`;
                 }
                 if (result.shortfalls.some(minutes => minutes > 0)) {
                     const details = shortfallDetails(result);
@@ -1062,6 +1153,7 @@
         // Initialize
         setDefaultDate();
         buildOpenHoursGrid();
+        buildStaffDayOptions();
     </script>
 </body>
 </html>
