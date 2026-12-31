@@ -1,11 +1,12 @@
-const CACHE_NAME = 'web-tools-pwa-v4';
+const CACHE_NAME = 'web-tools-pwa-v5';
 const TOOL_PAGES = [
   '/tools/index.html',
   '/tools/base64.html',
   '/tools/ev-charging-calculator.html',
   '/tools/jwt-assertion-generator.html',
   '/tools/lorem-ipsum.html',
-  '/tools/name-wheel.html'
+  '/tools/name-wheel.html',
+  '/tools/pharmacy-scheduler.html'
 ];
 const ASSETS_TO_CACHE = [
   ...TOOL_PAGES,
