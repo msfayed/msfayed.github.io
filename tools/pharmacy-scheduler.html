@@ -73,7 +73,7 @@
         }
 
         .schedule-rules h3 { margin: 16px 0 6px; font-size: 1rem; }
-        .schedule-rules ul { padding-left: 24px; }
+        .schedule-rules ul, .schedule-rules ol { padding-left: 24px; }
         .schedule-rules li + li { margin-top: 6px; }
 
         .form-row {
@@ -416,10 +416,10 @@
                 <div class="staff-days-options" id="staffDaysOff"></div>
             </fieldset>
             <fieldset class="staff-days">
-                <legend>Required night shifts every week</legend>
+                <legend>Night shifts every week</legend>
                 <div class="staff-days-options" id="staffNightDays"></div>
             </fieldset>
-            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Night shifts cover the last 8 hours of the day's final opening period, or the whole period if shorter. Vacation and days off prevent shifts. Weekend rotation takes priority over night-shift days on Saturday and Sunday.</p>
+            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Night shifts cover up to the last 8 hours of the day's final opening period. They are shortened or skipped if needed to respect weekly maximums. Vacation and days off prevent shifts. Weekend rotation takes priority over night-shift days on Saturday and Sunday.</p>
             <button class="btn-primary" onclick="addStaff()">➕ Add Staff</button>
 
             <!-- Vacation config per staff -->
@@ -472,6 +472,14 @@
         <details class="card no-print schedule-rules" id="schedule-rules">
             <summary>Schedule rules and options</summary>
 
+            <h3>Scheduling priorities</h3>
+            <ol>
+                <li>When rotation is enabled, reserve weekend shifts first, skipping anyone unavailable because of days off, vacation, or weekly limits.</li>
+                <li>Respect every person's weekly days off and vacation for all remaining assignments.</li>
+                <li>Reserve night shifts in weekday order, shortening or skipping them as needed for weekend rotation and weekly limits.</li>
+                <li>Fill remaining shifts, preferring opening-time starts when coverage is otherwise equal. Weekly maximums and one continuous shift per day always apply.</li>
+            </ol>
+
             <h3>Schedule and opening hours</h3>
             <ul>
                 <li>Choose a Monday start date and generate 2 to 6 weeks. The weekly opening hours repeat for each week.</li>
@@ -483,17 +491,17 @@
             <ul>
                 <li>Add at least one staff member with a weekly maximum from 0 to 80 hours, in whole-minute increments. Assigned hours never exceed that maximum; reaching it is not guaranteed.</li>
                 <li>Each person can have at most one continuous shift per calendar day. Regular shifts are at most 8 hours, but 8 hours is preferred rather than fixed; shorter shifts can improve coverage.</li>
-                <li>After initial assignments, the scheduler can shorten an overlapping shift and move those hours to another available day, without losing existing coverage or changing weekly hours. It does not move the assigned weekend shifts.</li>
+                <li>After initial assignments, the scheduler can shorten an overlapping shift and move those hours to another available day, without losing existing coverage or changing weekly hours. It does not move reserved weekend or night shifts.</li>
                 <li>Vacation makes a person unavailable for the selected calendar day. It does not reduce their weekly maximum.</li>
                 <li>Weekly days off prevent all shifts on those calendar days, including weekend rotation.</li>
-                <li>On each selected night-shift day, a person works the last 8 hours of the final opening period in that calendar day, or the whole period if shorter. No night shift is assigned when that calendar day has no opening hours or during vacation. Required shifts cannot exceed the weekly maximum.</li>
+                <li>On selected night-shift days, assign up to the last 8 hours of the final opening period, in weekday order. If remaining weekly hours are insufficient, shorten the shift to end at closing or skip it when no hours remain; report each exception. No night shift is assigned when that calendar day has no opening hours or during vacation.</li>
             </ul>
 
             <h3>Optional weekend rotation</h3>
             <ul>
                 <li>Rotation is enabled by default. When disabled, any available staff member can be assigned a regular shift on any open day.</li>
                 <li>When enabled, the weekend person works the last 8 hours on Friday, or the whole opening period if it is shorter. Other staff may also work Friday. The weekend person covers all opening hours on Saturday and Sunday; other staff do not work those days.</li>
-                <li>On Saturday and Sunday, weekend rotation takes priority over required night-shift days. Any night-shift days overridden by rotation are reported.</li>
+                <li>On Saturday and Sunday, weekend rotation takes priority over selected night-shift days. Any night-shift days overridden by rotation are reported.</li>
                 <li>Days with no opening hours need no shift; overnight hours can carry into a day marked closed. Each open weekend day must have one continuous opening period within that calendar day.</li>
                 <li>Weekend shifts are assigned first. Saturday and Sunday shifts may exceed 8 hours, but the weekend total cannot exceed the person's weekly maximum. The person's remaining hours can be assigned Monday through Thursday.</li>
                 <li>Each generated schedule starts with the first eligible person and follows staff-list order. People who are unavailable or would exceed their maximum are skipped with a note. The same person cannot cover consecutive weekends.</li>
@@ -779,7 +787,7 @@
                 totals[weekendStaff] = weekendMinutes;
             }
             for (let i = 0; i < staffList.length; i++) {
-                for (const d of staffList[i].nightDays || []) {
+                for (const d of [...(staffList[i].nightDays || [])].sort((a, b) => a - b)) {
                     const day = days[d];
                     if (!day.intervals.length) continue;
                     if ((staffList[i].daysOff || []).includes(d)) {
@@ -795,12 +803,18 @@
                     }
                     if (weekendStaff === i && d === 4) continue;
                     const interval = day.intervals[day.intervals.length - 1];
-                    const start = Math.max(interval.start, interval.end - 480);
-                    totals[i] += interval.end - start;
-                    if (totals[i] > Math.round(staffList[i].hours * 60)) {
-                        return { days, error: `${staffList[i].name}: required night and weekend shifts exceed their weekly maximum` };
+                    const requested = Math.min(480, interval.end - interval.start);
+                    const remaining = Math.round(staffList[i].hours * 60) - totals[i];
+                    const duration = Math.min(requested, remaining);
+                    if (duration === 0) {
+                        notes.push(`${staffList[i].name}: ${dayNames[d]} night shift skipped because their weekly maximum was reached`);
+                        continue;
                     }
-                    reservedShifts[d].push({ staff: i, start, end: interval.end });
+                    if (duration < requested) {
+                        notes.push(`${staffList[i].name}: ${dayNames[d]} night shift shortened to ${formatMinutes(duration)} to respect their weekly maximum`);
+                    }
+                    totals[i] += duration;
+                    reservedShifts[d].push({ staff: i, start: interval.end - duration, end: interval.end });
                 }
             }
             const targets = staffList.map((staff, i) => edge(source, staffNodes[i],
@@ -886,16 +900,17 @@
                         totals[assignment.staff] += minutes;
                         if (minutes > 0) {
                             let start = Math.min(interval.start + allocated, interval.end - minutes);
-                            if (reservedShifts[d].length) {
-                                const starts = [start, interval.start, interval.end - minutes];
-                                day.shifts.forEach(shift => starts.push(shift.start, shift.end, shift.start - minutes, shift.end - minutes));
-                                let bestCoverage = coveredMinutes(interval, [...day.shifts, { start, end: start + minutes }]);
-                                starts.forEach(candidate => {
-                                    candidate = Math.max(interval.start, Math.min(candidate, interval.end - minutes));
-                                    const coverage = coveredMinutes(interval, [...day.shifts, { start: candidate, end: candidate + minutes }]);
-                                    if (coverage > bestCoverage) { start = candidate; bestCoverage = coverage; }
-                                });
-                            }
+                            const starts = [start, interval.start, interval.end - minutes];
+                            day.shifts.forEach(shift => starts.push(shift.start, shift.end, shift.start - minutes, shift.end - minutes));
+                            let bestCoverage = coveredMinutes(interval, [...day.shifts, { start, end: start + minutes }]);
+                            starts.forEach(candidate => {
+                                candidate = Math.max(interval.start, Math.min(candidate, interval.end - minutes));
+                                const coverage = coveredMinutes(interval, [...day.shifts, { start: candidate, end: candidate + minutes }]);
+                                if (coverage > bestCoverage || (coverage === bestCoverage && candidate === interval.start && start !== interval.start)) {
+                                    start = candidate;
+                                    bestCoverage = coverage;
+                                }
+                            });
                             day.shifts.push({ staff: assignment.staff, start, end: start + minutes });
                             allocated += minutes;
                         }
@@ -935,8 +950,10 @@
                                 const start = Math.max(interval.start, Math.min(candidate, interval.end - duration));
                                 const shift = { staff: i, start, end: start + duration };
                                 const gain = coveredMinutes(interval, [...day.shifts, shift]) - alreadyCovered;
-                                if (!best || duration > best.duration || (duration === best.duration && gain > best.gain)) {
-                                    best = { day, shift, duration, gain };
+                                const opens = start === interval.start;
+                                if (!best || duration > best.duration || (duration === best.duration &&
+                                    (gain > best.gain || (gain === best.gain && opens && !best.opens)))) {
+                                    best = { day, shift, duration, gain, opens };
                                 }
                             });
                         });
@@ -979,6 +996,10 @@
                 return fromStart ? edge - shift.start : shift.end - edge;
             }
 
+            function startsAtOpening(day, start) {
+                return day.intervals.some(interval => interval.start === start);
+            }
+
             // Move only time already covered by someone else, preserving existing coverage.
             while (true) {
                 let best = null;
@@ -999,8 +1020,18 @@
                                 [true, false].forEach(fromStart => {
                                     const duration = Math.min(gap.end - gap.start, available,
                                         coveredShiftEdge(sourceDay, shift, fromStart));
-                                    if (duration > 0 && (!best || duration > best.duration)) {
-                                        best = { targetDay, targetShift, gap, sourceDay, shift, fromStart, duration };
+                                    if (duration <= 0) return;
+                                    const sourceOpens = startsAtOpening(sourceDay, shift.start);
+                                    const sourceStillOpens = duration < shift.end - shift.start &&
+                                        startsAtOpening(sourceDay, shift.start + (fromStart ? duration : 0));
+                                    const targetStart = !targetShift ? gap.start
+                                        : targetShift.end === gap.start ? targetShift.start : targetShift.start - duration;
+                                    const targetOpens = targetShift && startsAtOpening(targetDay, targetShift.start);
+                                    const openingGain = Number(sourceStillOpens) - Number(sourceOpens) +
+                                        Number(startsAtOpening(targetDay, targetStart)) - Number(!!targetOpens);
+                                    if (!best || duration > best.duration ||
+                                        (duration === best.duration && openingGain > best.openingGain)) {
+                                        best = { targetDay, targetShift, gap, sourceDay, shift, fromStart, duration, openingGain };
                                     }
                                 });
                             });
@@ -1059,7 +1090,7 @@
                     return { result, staff: i, skipped };
                 }
             }
-            return { error: 'No staff member can cover this weekend while meeting availability, weekly maximums and required night shifts.', skipped };
+            return { error: 'No staff member can cover this weekend while meeting availability, weekly maximums and rotation rules.', skipped };
         }
 
         function generateSchedule() {
@@ -1099,7 +1130,7 @@
                         html += `<div class="hours-info"><strong>Weekend rotation skips:</strong>${rotation.skipped.map(escapeHtml).join('; ')}.</div>`;
                     }
                     if (rotation.error) {
-                        html += `<div class="hours-info" role="alert"><strong>Unable to generate this weekend.</strong>${escapeHtml(rotation.error)} Adjust opening hours, days off, night shifts, vacation, or weekly maximums. Later weeks were not generated because the rotation is unresolved.</div></div>`;
+                        html += `<div class="hours-info" role="alert"><strong>Unable to generate this weekend.</strong>${escapeHtml(rotation.error)} Adjust opening hours, days off, vacation, or weekly maximums. Later weeks were not generated because the rotation is unresolved.</div></div>`;
                         break;
                     }
                     result = rotation.result;

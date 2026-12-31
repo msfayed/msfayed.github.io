@@ -112,6 +112,52 @@ test('overlapping eight-hour shifts cover opening hours with non-hour start time
     assert.ok(result.days[0].shifts.some(shift => shift.start % 60 !== 0 || shift.end % 60 !== 0));
 });
 
+test('regular full shifts prefer opening time when coverage is already complete', () => {
+    const { run } = setup();
+    run(`
+        staffList = [{name: 'Alex', hours: 8}, {name: 'Sam', hours: 8}, {name: 'Lee', hours: 8}];
+        for (let d = 0; d < 7; d++) openHours[d] = {start: '', end: '', closed: true};
+        openHours[0] = {start: '09:00', end: '20:00', closed: false};
+    `);
+    const result = run('scheduleWeek(new Date(2027, 0, 4))');
+    verifyShifts(result, [{ hours: 8 }, { hours: 8 }, { hours: 8 }]);
+    assert.equal(result.days[0].uncovered, 0);
+    assert.equal(result.days[0].shifts.find(shift => shift.staff === 2).start, 540);
+});
+
+test('a shorter regular shift prefers opening time when coverage gain is equal', () => {
+    const { run } = setup();
+    run(`
+        staffList = [{name: 'Alex', hours: 8}, {name: 'Sam', hours: 2}];
+        for (let d = 0; d < 7; d++) openHours[d] = {start: '', end: '', closed: true};
+        openHours[0] = {start: '09:00', end: '20:00', closed: false};
+        openHours[1] = {start: '09:00', end: '11:00', closed: false};
+    `);
+    const result = run('scheduleWeek(new Date(2027, 0, 4))');
+    verifyShifts(result, [{ hours: 8 }, { hours: 2 }]);
+    const shift = result.days[1].shifts.find(item => item.staff === 1);
+    assert.ok(shift);
+    assert.deepEqual([shift.start, shift.end], [540, 660]);
+});
+
+test('redistribution prefers an opening-time shift when coverage gains are equal', () => {
+    const { run } = setup();
+    run(`
+        staffList = [{name: 'Alex', hours: 8}, {name: 'Sam', hours: 24}, {name: 'Lee', hours: 36}];
+        vacationMap = {0: ['2027-01-06', '2027-01-10'], 2: ['2027-01-04']};
+        for (let d = 0; d < 7; d++) openHours[d] = {start: '09:00', end: '16:00', closed: false};
+        openHours[2].end = '20:00';
+        openHours[5].end = '22:00';
+        openHours[6].end = '21:00';
+    `);
+    const result = run('scheduleWeek(new Date(2027, 0, 4))');
+    verifyShifts(result, [{ hours: 8 }, { hours: 24 }, { hours: 36 }],
+        { 0: ['2027-01-06', '2027-01-10'], 2: ['2027-01-04'] });
+    assert.equal(result.days.reduce((sum, day) => sum + day.uncovered, 0), 0);
+    const shift = result.days[5].shifts.find(item => item.staff === 0);
+    assert.deepEqual([shift.start, shift.end], [540, 600]);
+});
+
 test('coverage and vacation do not fragment a staff member into multiple shifts', () => {
     const { run } = setup();
     run(`
@@ -284,33 +330,76 @@ test('rotation respects days off and overrides other staff weekend night shifts'
     assert.match(rotation.result.notes.join('; '), /Lee: Sunday night shift overridden by weekend rotation/);
 });
 
-test('night requirements exceeding weekly limits prevent generation with a clear error', () => {
+test('night shifts are shortened or skipped in weekday order at the weekly limit', () => {
     const { run, elements } = setup();
-    run("staffList = [{name: 'Alex', hours: 8, daysOff: [], nightDays: [0, 1]}]");
+    run("staffList = [{name: 'Alex', hours: 10.5, daysOff: [], nightDays: [2, 1, 0]}]");
+    const result = run('scheduleWeek(new Date(2027, 0, 4))');
+    verifyShifts(result, [{ hours: 10.5 }]);
+    const monday = result.days[0].shifts[0];
+    const tuesday = result.days[1].shifts[0];
+    assert.deepEqual([monday.start, monday.end], [720, 1200]);
+    assert.deepEqual([tuesday.start, tuesday.end], [1050, 1200]);
+    assert.equal(result.days[2].shifts.length, 0);
+    assert.equal(result.totals[0], 630);
+    assert.match(result.notes.join('; '), /Tuesday night shift shortened to 2h 30m.*weekly maximum/);
+    assert.match(result.notes.join('; '), /Wednesday night shift skipped.*weekly maximum/);
     elements.get('startDate').value = '2027-01-04';
     elements.set('numWeeks', { value: '2' });
     elements.set('rotateWeekends', { checked: false });
     run('generateSchedule()');
     const output = elements.get('scheduleOutput').innerHTML;
-    assert.match(output, /Unable to generate this week/);
-    assert.match(output, /Alex: required night and weekend shifts exceed their weekly maximum/);
-    assert.doesNotMatch(output, /shift-item/);
+    assert.match(output, /Tuesday night shift shortened to 2h 30m.*weekly maximum/);
+    assert.match(output, /Wednesday night shift skipped.*weekly maximum/);
+    assert.match(output, /Week 2:/);
+    assert.match(output, /shift-item/);
 });
 
-test('rotation skips a candidate when reserved weekend and weekday nights exceed their limit', () => {
+test('weekend rotation takes priority over weekday night shifts and weekly limits', () => {
     const { run } = setup();
     run(`
         staffList = [
-            {name: 'Alex', hours: 32, daysOff: [], nightDays: [0]},
+            {name: 'Alex', hours: 32, daysOff: [], nightDays: [1, 0, 4]},
+            {name: 'Sam', hours: 40, daysOff: [], nightDays: [5, 6]}
+        ];
+    `);
+    const rotation = run('chooseWeekendStaff(new Date(2027, 0, 4), 0, null)');
+    assert.equal(rotation.staff, 0);
+    assert.equal(rotation.skipped.length, 0);
+    verifyShifts(rotation.result, [{ hours: 32 }, { hours: 40 }], {}, 0);
+    const monday = rotation.result.days[0].shifts.find(shift => shift.staff === 0);
+    assert.deepEqual([monday.start, monday.end], [1080, 1200]);
+    assert.ok(!rotation.result.days[1].shifts.some(shift => shift.staff === 0));
+    assert.equal(rotation.result.totals[0], 1920);
+    assert.match(rotation.result.notes.join('; '), /Monday night shift shortened to 2h.*weekly maximum/);
+    assert.match(rotation.result.notes.join('; '), /Tuesday night shift skipped.*weekly maximum/);
+    assert.match(rotation.result.notes.join('; '), /Sam: Saturday night shift overridden by weekend rotation/);
+    assert.match(rotation.result.notes.join('; '), /Sam: Sunday night shift overridden by weekend rotation/);
+    assert.doesNotMatch(rotation.result.notes.join('; '), /Alex: Friday night shift/);
+});
+
+test('weekend shifts consuming the weekly maximum skip requested weekday nights', () => {
+    const { run } = setup();
+    run(`
+        staffList = [
+            {name: 'Alex', hours: 30, daysOff: [], nightDays: [0]},
             {name: 'Sam', hours: 40, daysOff: [], nightDays: []}
         ];
     `);
     const rotation = run('chooseWeekendStaff(new Date(2027, 0, 4), 0, null)');
-    assert.equal(rotation.staff, 1);
-    assert.match(rotation.skipped[0], /Alex: required night and weekend shifts exceed their weekly maximum/);
-    verifyShifts(rotation.result, [{ hours: 32 }, { hours: 40 }], {}, 1);
-    const monday = rotation.result.days[0].shifts.find(shift => shift.staff === 0);
-    assert.deepEqual([monday.start, monday.end], [720, 1200]);
+    assert.equal(rotation.staff, 0);
+    verifyShifts(rotation.result, [{ hours: 30 }, { hours: 40 }], {}, 0);
+    assert.equal(rotation.result.totals[0], 1800);
+    assert.ok(!rotation.result.days[0].shifts.some(shift => shift.staff === 0));
+    assert.match(rotation.result.notes.join('; '), /Monday night shift skipped.*weekly maximum/);
+});
+
+test('zero weekly hours skip requested night shifts without creating empty shifts', () => {
+    const { run } = setup();
+    run("staffList = [{name: 'Alex', hours: 0, daysOff: [], nightDays: [0]}]");
+    const result = run('scheduleWeek(new Date(2027, 0, 4))');
+    verifyShifts(result, [{ hours: 0 }]);
+    assert.equal(result.days[0].shifts.length, 0);
+    assert.match(result.notes.join('; '), /Monday night shift skipped.*weekly maximum/);
 });
 
 test('weekend coverage rotates in staff order with longer shifts and exact weekly totals', () => {
